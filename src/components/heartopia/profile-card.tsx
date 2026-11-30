@@ -11,14 +11,16 @@ import { useLanguage } from '@/hooks/use-language';
 const PHOTO_KEY = 'heartopia:profiel:foto';
 const NAME_KEY = 'heartopia:profiel:naam';
 const UID_KEY = 'heartopia:profiel:uid';
+const LEVEL_KEY = 'heartopia:profiel:level';
+const MAX_LEVEL = 67;
 
 const STRINGS = {
-  nl: { nameLabel: 'Naam', namePlaceholder: 'Naam invoeren', uidLabel: 'UID', uidPlaceholder: 'UID invoeren', copy: 'Kopiëren', copied: 'Gekopieerd!' },
-  en: { nameLabel: 'Name', namePlaceholder: 'Enter name', uidLabel: 'UID', uidPlaceholder: 'Enter UID', copy: 'Copy', copied: 'Copied!' },
-  es: { nameLabel: 'Nombre', namePlaceholder: 'Introduce el nombre', uidLabel: 'UID', uidPlaceholder: 'Introduce el UID', copy: 'Copiar', copied: '¡Copiado!' },
-  pt: { nameLabel: 'Nome', namePlaceholder: 'Digite o nome', uidLabel: 'UID', uidPlaceholder: 'Digite o UID', copy: 'Copiar', copied: 'Copiado!' },
-  fr: { nameLabel: 'Nom', namePlaceholder: 'Saisis le nom', uidLabel: 'UID', uidPlaceholder: "Saisis l'UID", copy: 'Copier', copied: 'Copié !' },
-  de: { nameLabel: 'Name', namePlaceholder: 'Name eingeben', uidLabel: 'UID', uidPlaceholder: 'UID eingeben', copy: 'Kopieren', copied: 'Kopiert!' },
+  nl: { nameLabel: 'Naam', namePlaceholder: 'Naam invoeren', levelPlaceholder: 'Lvl', uidLabel: 'UID', uidPlaceholder: 'UID invoeren', copy: 'Kopiëren', copied: 'Gekopieerd!' },
+  en: { nameLabel: 'Name', namePlaceholder: 'Enter name', levelPlaceholder: 'Lvl', uidLabel: 'UID', uidPlaceholder: 'Enter UID', copy: 'Copy', copied: 'Copied!' },
+  es: { nameLabel: 'Nombre', namePlaceholder: 'Introduce el nombre', levelPlaceholder: 'Nvl', uidLabel: 'UID', uidPlaceholder: 'Introduce el UID', copy: 'Copiar', copied: '¡Copiado!' },
+  pt: { nameLabel: 'Nome', namePlaceholder: 'Digite o nome', levelPlaceholder: 'Nvl', uidLabel: 'UID', uidPlaceholder: 'Digite o UID', copy: 'Copiar', copied: 'Copiado!' },
+  fr: { nameLabel: 'Nom', namePlaceholder: 'Saisis le nom', levelPlaceholder: 'Niv', uidLabel: 'UID', uidPlaceholder: "Saisis l'UID", copy: 'Copier', copied: 'Copié !' },
+  de: { nameLabel: 'Name', namePlaceholder: 'Name eingeben', levelPlaceholder: 'Lvl', uidLabel: 'UID', uidPlaceholder: 'UID eingeben', copy: 'Kopieren', copied: 'Kopiert!' },
 } as const;
 
 /** Puur lokaal (op dit toestel) — geen account/backend, alleen handig om je naam/UID makkelijk te delen. */
@@ -30,19 +32,22 @@ export function ProfileCard() {
   const [photoUri, setPhotoUri] = useState<string | null>(null);
   const [name, setName] = useState('');
   const [uid, setUid] = useState('');
+  const [level, setLevel] = useState('');
   const [copied, setCopied] = useState(false);
 
   useEffect(() => {
     (async () => {
       try {
-        const [photo, savedName, savedUid] = await Promise.all([
+        const [photo, savedName, savedUid, savedLevel] = await Promise.all([
           AsyncStorage.getItem(PHOTO_KEY),
           AsyncStorage.getItem(NAME_KEY),
           AsyncStorage.getItem(UID_KEY),
+          AsyncStorage.getItem(LEVEL_KEY),
         ]);
         if (photo) setPhotoUri(photo);
         if (savedName) setName(savedName);
         if (savedUid) setUid(savedUid);
+        if (savedLevel) setLevel(savedLevel);
       } catch {
         // opslag niet beschikbaar, blijft leeg
       }
@@ -72,6 +77,17 @@ export function ProfileCard() {
     setName(value);
     try {
       await AsyncStorage.setItem(NAME_KEY, value);
+    } catch {
+      // opslaan mislukt
+    }
+  };
+
+  const saveLevel = async (value: string) => {
+    const digits = value.replace(/[^0-9]/g, '');
+    const clamped = digits === '' ? '' : String(Math.min(MAX_LEVEL, Number(digits)));
+    setLevel(clamped);
+    try {
+      await AsyncStorage.setItem(LEVEL_KEY, clamped);
     } catch {
       // opslaan mislukt
     }
@@ -118,6 +134,15 @@ export function ProfileCard() {
             placeholderTextColor={colors.forestSoft}
             style={styles.fieldInput}
           />
+          <TextInput
+            value={level}
+            onChangeText={saveLevel}
+            placeholder={s.levelPlaceholder}
+            placeholderTextColor={colors.forestSoft}
+            style={styles.levelInput}
+            keyboardType="number-pad"
+            maxLength={2}
+          />
         </View>
         <View style={styles.fieldRow}>
           <Text style={styles.fieldLabel} numberOfLines={1}>{s.uidLabel}</Text>
@@ -163,6 +188,19 @@ function makeStyles(c: ThemeColors) {
     fieldRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },
     fieldLabel: { fontSize: 11, fontWeight: '700', color: c.forestSoft, width: 48, flexShrink: 0 },
     fieldInput: { flex: 1, borderWidth: 1, borderColor: c.line, borderRadius: 10, paddingHorizontal: 10, paddingVertical: 6, fontSize: 13, color: c.forest, backgroundColor: c.surfaceSoft },
+    levelInput: {
+      width: 44,
+      flexShrink: 0,
+      borderWidth: 1,
+      borderColor: c.line,
+      borderRadius: 10,
+      paddingHorizontal: 6,
+      paddingVertical: 6,
+      fontSize: 13,
+      color: c.forest,
+      backgroundColor: c.surfaceSoft,
+      textAlign: 'center',
+    },
     copyButton: { paddingHorizontal: 12, paddingVertical: 7, borderRadius: 999, backgroundColor: c.chipBg },
     copyButtonActive: { backgroundColor: c.yellow },
     copyText: { fontSize: 11, fontWeight: '700', color: c.skyDark },

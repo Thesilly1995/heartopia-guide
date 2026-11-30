@@ -710,7 +710,7 @@ export function HobbyListScreen({
                     style={[styles.masteryBox, mastery[item.name] && styles.masteryBoxActive]}
                     onPress={() => toggleMastery(item.name)}>
                     <Text style={[styles.masteryLabel, mastery[item.name] && styles.masteryLabelActive]}>
-                      {s.masteryAchieved}
+                      🏆 {s.masteryAchieved}
                     </Text>
                     <View style={[styles.checkbox, mastery[item.name] && styles.checkboxActive]}>
                       {mastery[item.name] && <Text style={styles.checkmark}>✓</Text>}

@@ -11,9 +11,9 @@ import { useLanguage } from '@/hooks/use-language';
 
 const STORAGE_KEY = 'heartopia:dreams:behaald';
 const SCORE_STORAGE_KEY = 'heartopia:dreams:score';
-const SCORE_STEP = 50;
+const SCORE_STEP = 1;
 const SCORE_HOLD_DELAY_MS = 400;
-const SCORE_HOLD_INTERVAL_MS = 100;
+const SCORE_HOLD_INTERVAL_MS = 30;
 
 const STRINGS = {
   nl: {
