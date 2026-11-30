@@ -384,7 +384,7 @@ export default function OceanCleanupScreen() {
                         style={[styles.masteryBox, shellMastery[shell.name] && styles.masteryBoxActive]}
                         onPress={() => toggleShellMastery(shell.name)}>
                         <Text style={[styles.masteryLabel, shellMastery[shell.name] && styles.masteryLabelActive]}>
-                          {s.masteryAchieved}
+                          🏆 {s.masteryAchieved}
                         </Text>
                         <View style={[styles.checkbox, shellMastery[shell.name] && styles.checkboxActive]}>
                           {shellMastery[shell.name] && <Text style={styles.checkmark}>✓</Text>}
