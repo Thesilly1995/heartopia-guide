@@ -15,6 +15,7 @@ export default function InsectenScreen() {
       icon="🦋"
       gradient={[COLORS.forestSoft, COLORS.sky]}
       storageKey="insecten"
+      levelKey="insecten"
       subTabs={[
         { key: 'all', label: ALL_TAB_LABEL[language], items: insects },
         { key: 'events', label: eventsTabLabel(language), eventGroups },

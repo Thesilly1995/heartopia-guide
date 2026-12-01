@@ -15,6 +15,7 @@ export default function KokenScreen() {
       icon="🍳"
       gradient={[COLORS.coral, COLORS.yellow]}
       storageKey="koken"
+      levelKey="koken"
       subTabs={[
         { key: 'all', label: ALL_TAB_LABEL[language], items: recipes },
         { key: 'events', label: eventsTabLabel(language), eventGroups },

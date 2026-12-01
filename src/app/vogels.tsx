@@ -15,6 +15,7 @@ export default function VogelsScreen() {
       icon="🐦"
       gradient={[COLORS.sky, COLORS.forestSoft]}
       storageKey="vogels"
+      levelKey="vogels"
       subTabs={[
         { key: 'all', label: ALL_TAB_LABEL[language], items: birds },
         { key: 'events', label: eventsTabLabel(language), eventGroups },

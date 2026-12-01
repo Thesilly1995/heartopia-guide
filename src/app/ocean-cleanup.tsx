@@ -4,9 +4,11 @@ import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { DisclaimerBox } from '@/components/heartopia/disclaimer-box';
+import { HobbyLevelBox } from '@/components/heartopia/hobby-level-box';
 import { ScreenHeader } from '@/components/heartopia/screen-header';
 import { StarRow } from '@/components/heartopia/star-row';
 import { ThemeColors, useHeartopiaColors } from '@/constants/heartopia-colors';
+import { HOBBY_LEVEL_MAX, useHobbyLevels } from '@/data/hobby-levels';
 import { useShells } from '@/data/shells';
 import { useLanguage } from '@/hooks/use-language';
 
@@ -243,6 +245,7 @@ export default function OceanCleanupScreen() {
   const { language } = useLanguage();
   const s = STRINGS[language];
   const SHELLS = useShells();
+  const { levels: hobbyLevels, setLevel: setHobbyLevel } = useHobbyLevels();
   const [openShell, setOpenShell] = useState<string | null>(null);
   const [shellStars, setShellStars] = useState<Record<string, number>>({});
   const [shellMastery, setShellMastery] = useState<Record<string, boolean>>({});
@@ -309,6 +312,13 @@ export default function OceanCleanupScreen() {
     <SafeAreaView style={styles.safeArea} edges={['top']}>
       <ScreenHeader gradient={['#4FA8CC', '#6EC6E8']} icon="🌊" title={s.title} subtitle={s.subtitle} />
       <ScrollView contentContainerStyle={styles.content}>
+        <HobbyLevelBox
+          variant="card"
+          language={language}
+          value={hobbyLevels.ocean_cleanup ?? ''}
+          max={HOBBY_LEVEL_MAX.ocean_cleanup}
+          onChange={(v) => setHobbyLevel('ocean_cleanup', v)}
+        />
         <DisclaimerBox text={s.permanentDisclaimer} />
 
         <View style={styles.card}>
