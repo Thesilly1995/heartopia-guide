@@ -6,6 +6,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { DisclaimerBox } from '@/components/heartopia/disclaimer-box';
 import { PremiumLockedView } from '@/components/heartopia/premium-locked';
 import { ScreenHeader } from '@/components/heartopia/screen-header';
+import { SeoHead } from '@/components/heartopia/seo-head';
 import { ThemeColors, useHeartopiaColors } from '@/constants/heartopia-colors';
 import { ORDERING_MACHINE_IMAGE_MAP } from '@/constants/ordering-machine-images';
 import {
@@ -237,6 +238,7 @@ export default function OrderingMachineScreen() {
 
   return (
     <SafeAreaView style={styles.safeArea} edges={['top']}>
+      <SeoHead path="/ordering-machine" title="Ordering Machine" description="De Ordering Machine bij Doris in Heartopia: alle meubels en hun prijs." />
       <ScreenHeader
         gradient={[colors.sky, colors.coral]}
         icon="🎫"

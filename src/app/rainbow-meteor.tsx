@@ -6,6 +6,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { DisclaimerBox } from '@/components/heartopia/disclaimer-box';
 import { PinMap } from '@/components/heartopia/pin-map';
 import { ScreenHeader } from '@/components/heartopia/screen-header';
+import { SeoHead } from '@/components/heartopia/seo-head';
 import { ThemeColors, useHeartopiaColors } from '@/constants/heartopia-colors';
 import { useMeteorSpots } from '@/data/meteor-spots';
 import { useRainbowSpots } from '@/data/rainbow-spots';
@@ -179,6 +180,7 @@ export default function RainbowMeteorScreen() {
 
   return (
     <SafeAreaView style={styles.safeArea} edges={['top']}>
+      <SeoHead path="/rainbow-meteor" title="Rainbow & Meteorenregen" description="Boeketten en sterrenscherven verzamelen tijdens Rainbow- en Meteorenregen-events in Heartopia." />
       <ScreenHeader
         gradient={['#B78CD8', '#6EC6E8']}
         icon="🌈☄️"

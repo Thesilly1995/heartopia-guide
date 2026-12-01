@@ -1,4 +1,5 @@
 import { Link } from 'expo-router';
+import Head from 'expo-router/head';
 import { useMemo, useState } from 'react';
 import { Modal, Platform, Pressable, ScrollView, StyleSheet, Switch, Text, TextInput, TouchableOpacity, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -205,6 +206,20 @@ export default function HomeScreen() {
   const bubblesProgress = useBubblesProgress();
   return (
     <SafeAreaView style={styles.safeArea}>
+      <Head>
+        <title>Heartopedia — gratis gids voor Heartopia</title>
+        <meta
+          name="description"
+          content="Heartopedia is een gratis, onofficiële gids voor de game Heartopia: vissen, vogels, insecten, recepten, events, giftcodes en meer — altijd actueel."
+        />
+        <link rel="canonical" href="https://heartopia-guide-nine.vercel.app/" />
+        <meta property="og:title" content="Heartopedia — gratis gids voor Heartopia" />
+        <meta
+          property="og:description"
+          content="Een gratis, onofficiële gids voor de game Heartopia: vissen, vogels, insecten, recepten, events, giftcodes en meer — altijd actueel."
+        />
+        <meta property="og:url" content="https://heartopia-guide-nine.vercel.app/" />
+      </Head>
       <ScrollView contentContainerStyle={styles.scrollContent}>
         <View style={styles.header}>
           <View style={styles.headerTopRow}>

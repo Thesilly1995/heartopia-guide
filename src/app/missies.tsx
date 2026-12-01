@@ -5,6 +5,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { ChecklistRow } from '@/components/heartopia/checklist-row';
 import { ScreenHeader } from '@/components/heartopia/screen-header';
+import { SeoHead } from '@/components/heartopia/seo-head';
 import { ThemeColors, useHeartopiaColors } from '@/constants/heartopia-colors';
 import { useLanguage } from '@/hooks/use-language';
 import { useServer } from '@/hooks/use-server';
@@ -528,6 +529,7 @@ export default function MissiesScreen() {
 
   return (
     <SafeAreaView style={styles.safeArea} edges={['top']}>
+      <SeoHead path="/missies" title="Missies" description="Dagelijkse en wekelijkse missies in Heartopia bijhouden met een handig afvinklijstje." />
       <ScreenHeader
         gradient={['#E8A24F', '#F0C674']}
         icon="📋"

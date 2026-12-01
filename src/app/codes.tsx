@@ -5,6 +5,7 @@ import { FlatList, Pressable, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { ScreenHeader } from '@/components/heartopia/screen-header';
+import { SeoHead } from '@/components/heartopia/seo-head';
 import { ThemeColors, useHeartopiaColors } from '@/constants/heartopia-colors';
 import { useCodes } from '@/data/codes';
 import { useLanguage } from '@/hooks/use-language';
@@ -106,6 +107,7 @@ export default function CodesScreen() {
 
   return (
     <SafeAreaView style={styles.safeArea} edges={['top']}>
+      <SeoHead path="/codes" title="Codes" description="Actieve en verlopen giftcodes voor Heartopia, altijd actueel bijgehouden." />
       <ScreenHeader
         gradient={['#FF8FA3', '#FFB3C1']}
         icon="🎁"

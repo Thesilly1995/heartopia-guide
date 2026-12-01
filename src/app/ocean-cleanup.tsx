@@ -5,7 +5,9 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { DisclaimerBox } from '@/components/heartopia/disclaimer-box';
 import { HobbyLevelBox } from '@/components/heartopia/hobby-level-box';
+import { RelatedPages } from '@/components/heartopia/related-pages';
 import { ScreenHeader } from '@/components/heartopia/screen-header';
+import { SeoHead } from '@/components/heartopia/seo-head';
 import { StarRow } from '@/components/heartopia/star-row';
 import { ThemeColors, useHeartopiaColors } from '@/constants/heartopia-colors';
 import { HOBBY_LEVEL_MAX, useHobbyLevels } from '@/data/hobby-levels';
@@ -310,6 +312,7 @@ export default function OceanCleanupScreen() {
 
   return (
     <SafeAreaView style={styles.safeArea} edges={['top']}>
+      <SeoHead path="/ocean-cleanup" title="Ocean Cleanup" description="Vervuiling opruimen in Whalefall Canyon: schelpencatalogus, beloningen en hoe je het ontgrendelt." />
       <ScreenHeader gradient={['#4FA8CC', '#6EC6E8']} icon="🌊" title={s.title} subtitle={s.subtitle} />
       <ScrollView contentContainerStyle={styles.content}>
         <HobbyLevelBox
@@ -441,6 +444,14 @@ export default function OceanCleanupScreen() {
         </View>
 
         <DisclaimerBox warning text={s.unconfirmedDisclaimer} />
+
+        <RelatedPages
+          language={language}
+          links={[
+            { href: '/beeldhouwen', icon: '🏖️', label: { nl: 'Beeldhouwen', en: 'Sculpting', es: 'Escultura', pt: 'Escultura', fr: 'Sculpture', de: 'Bildhauen' }[language] },
+            { href: '/vissen', icon: '🎣', label: { nl: 'Vissen', en: 'Fishing', es: 'Pesca', pt: 'Pesca', fr: 'Pêche', de: 'Angeln' }[language] },
+          ]}
+        />
       </ScrollView>
     </SafeAreaView>
   );

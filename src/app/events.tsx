@@ -5,6 +5,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { DisclaimerBox } from '@/components/heartopia/disclaimer-box';
 import { ScreenHeader } from '@/components/heartopia/screen-header';
+import { SeoHead } from '@/components/heartopia/seo-head';
 import { StarRow } from '@/components/heartopia/star-row';
 import { ThemeColors, useHeartopiaColors } from '@/constants/heartopia-colors';
 import { useEventBirds } from '@/data/event-birds';
@@ -386,6 +387,7 @@ export default function EventsScreen() {
 
   return (
     <SafeAreaView style={styles.safeArea} edges={['top']}>
+      <SeoHead path="/events" title="Huidig Event" description="Alle info over het huidige Heartopia-event: beloningen, vissen, vogels en insecten." />
       <ScreenHeader
         gradient={['#3D7EA6', '#6EC6E8']}
         icon={eventMeta.emoji}
