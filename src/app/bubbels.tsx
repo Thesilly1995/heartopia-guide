@@ -6,6 +6,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { DisclaimerBox } from '@/components/heartopia/disclaimer-box';
 import { PinMap } from '@/components/heartopia/pin-map';
 import { ScreenHeader } from '@/components/heartopia/screen-header';
+import { SeoHead } from '@/components/heartopia/seo-head';
 import { ThemeColors, useHeartopiaColors } from '@/constants/heartopia-colors';
 import { useBubbleLocations, useBubbleWeekLabel } from '@/data/bubble-locations';
 import { useLanguage } from '@/hooks/use-language';
@@ -170,6 +171,7 @@ export default function BubbelsScreen() {
 
   return (
     <SafeAreaView style={styles.safeArea} edges={['top']}>
+      <SeoHead path="/bubbels" title="Wekelijkse Bubbels" description="De wekelijkse roze-bubbelkaart van Heartopia met alle locaties en beloningen." />
       <ScreenHeader gradient={['#E8A0A8', '#FF8FA3']} icon="🫧" title={s.title} subtitle={s.subtitle} />
 
       {view === 'map' ? (

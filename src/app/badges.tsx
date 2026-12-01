@@ -6,6 +6,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { DisclaimerBox } from '@/components/heartopia/disclaimer-box';
 import { ScreenHeader } from '@/components/heartopia/screen-header';
+import { SeoHead } from '@/components/heartopia/seo-head';
 import { ZoomableImage } from '@/components/heartopia/zoomable-image';
 import { BADGE_DETAIL_IMAGE_MAP } from '@/constants/badge-detail-images';
 import { BADGE_ICON_MAP } from '@/constants/badge-icons';
@@ -108,6 +109,7 @@ export default function BadgesScreen() {
 
   return (
     <SafeAreaView style={styles.safeArea} edges={['top']}>
+      <SeoHead path="/badges" title="Badges" description="Alle prestaties (badges) in Heartopia en hoe je ze behaalt." />
       <ScreenHeader gradient={['#FFD166', '#E8A24F']} icon="🏅" title={s.title} subtitle={s.subtitle} />
       <FlatList
         data={[...visible, { name: '__divider__', emoji: '', hidden: true, iconKey: null, howTo: null, detailImageKey: null }, ...hidden]}

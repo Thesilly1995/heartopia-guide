@@ -6,7 +6,9 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { HobbyLevelBox } from '@/components/heartopia/hobby-level-box';
 import { InfoCard } from '@/components/heartopia/info-card';
 import { LevelStepper } from '@/components/heartopia/level-stepper';
+import { RelatedPages } from '@/components/heartopia/related-pages';
 import { ScreenHeader } from '@/components/heartopia/screen-header';
+import { SeoHead } from '@/components/heartopia/seo-head';
 import { StarRow } from '@/components/heartopia/star-row';
 import { ThemeColors, useHeartopiaColors } from '@/constants/heartopia-colors';
 import { useCatActions } from '@/data/cat-actions';
@@ -418,6 +420,7 @@ export default function HuisdierenScreen() {
 
   return (
     <SafeAreaView style={styles.safeArea} edges={['top']}>
+      <SeoHead path="/huisdieren" title="Dog & Cat Moments" description="Huisdieren adopteren en verzorgen in Heartopia: rassen, acties en voeding." />
       <ScreenHeader
         gradient={['#E8A0A8', '#F5C6CC']}
         icon="🐾"
@@ -457,6 +460,15 @@ export default function HuisdierenScreen() {
             </Pressable>
             <Text style={styles.disclaimer}>{FAVORITE_FOOD_NOTE[language]}</Text>
           </View>
+        }
+        ListFooterComponent={
+          <RelatedPages
+            language={language}
+            links={[
+              { href: '/wilde-dieren', icon: '🦊', label: { nl: 'Wilde Dieren', en: 'Wild Animals', es: 'Animales Salvajes', pt: 'Animais Selvagens', fr: 'Animaux Sauvages', de: 'Wildtiere' }[language] },
+              { href: '/wilde-ingredienten', icon: '🌿', label: { nl: 'Wilde Ingrediënten', en: 'Wild Ingredients', es: 'Ingredientes Silvestres', pt: 'Ingredientes Selvagens', fr: 'Ingrédients Sauvages', de: 'Wilde Zutaten' }[language] },
+            ]}
+          />
         }
         renderItem={({ item: pet }) => {
           const isOpen = openName === pet.name;

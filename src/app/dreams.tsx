@@ -5,6 +5,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { DisclaimerBox } from '@/components/heartopia/disclaimer-box';
 import { ScreenHeader } from '@/components/heartopia/screen-header';
+import { SeoHead } from '@/components/heartopia/seo-head';
 import { ThemeColors, useHeartopiaColors } from '@/constants/heartopia-colors';
 import { DreamCategoryKey, DreamGoal, useDreamCategories } from '@/data/dreams';
 import { useLanguage } from '@/hooks/use-language';
@@ -159,6 +160,7 @@ export default function DreamsScreen() {
 
   return (
     <SafeAreaView style={styles.safeArea} edges={['top']}>
+      <SeoHead path="/dreams" title="Dreams" description="Alle Dream-categorieën in Heartopia met hun doelen en puntenoverzicht: Puzzle, Writing, Music en meer." />
       <ScreenHeader
         gradient={[colors.sky, colors.coral]}
         icon="🎈"

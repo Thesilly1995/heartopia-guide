@@ -5,6 +5,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { ImageCarousel } from '@/components/heartopia/image-carousel';
 import { ScreenHeader } from '@/components/heartopia/screen-header';
+import { SeoHead } from '@/components/heartopia/seo-head';
 import { ThemeColors, useHeartopiaColors } from '@/constants/heartopia-colors';
 import { MUSHROOM_LOCATION_ASPECT_RATIO, MUSHROOM_LOCATION_IMAGES } from '@/data/mushroom-locations';
 import { useWildFruit } from '@/data/wild-fruit';
@@ -43,6 +44,7 @@ export default function WildeIngredientenScreen() {
 
   return (
     <SafeAreaView style={styles.safeArea} edges={['top']}>
+      <SeoHead path="/wilde-ingredienten" title="Wilde Ingrediënten" description="Fruit, paddenstoelen en materialen om te rapen in Heartopia, met locaties." />
       <ScreenHeader
         gradient={['#8FBF6E', '#E8A24F']}
         icon="🌿"

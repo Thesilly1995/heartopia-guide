@@ -4,6 +4,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { PremiumLockedView } from '@/components/heartopia/premium-locked';
 import { ScreenHeader } from '@/components/heartopia/screen-header';
+import { SeoHead } from '@/components/heartopia/seo-head';
 import { ZoomableImage } from '@/components/heartopia/zoomable-image';
 import { ThemeColors, useHeartopiaColors } from '@/constants/heartopia-colors';
 import { useTips } from '@/data/tips';
@@ -54,6 +55,7 @@ export default function TipsScreen() {
 
   return (
     <SafeAreaView style={styles.safeArea} edges={['top']}>
+      <SeoHead path="/tips" title="Tips & Tricks" description="Handige weetjes en tips over Heartopia: het spel en de events." />
       <ScreenHeader gradient={[colors.coral, colors.yellow]} icon="💡" title={s.title} subtitle={s.subtitle} />
       <ScrollView contentContainerStyle={styles.content}>
         {premium ? (

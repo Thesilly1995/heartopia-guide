@@ -7,6 +7,7 @@ import { InfoCard } from '@/components/heartopia/info-card';
 import { LevelStepper } from '@/components/heartopia/level-stepper';
 import { PinMap } from '@/components/heartopia/pin-map';
 import { ScreenHeader } from '@/components/heartopia/screen-header';
+import { SeoHead } from '@/components/heartopia/seo-head';
 import { ThemeColors, useHeartopiaColors } from '@/constants/heartopia-colors';
 import { useWildAnimalLocations } from '@/data/wild-animal-locations';
 import { WILD_ANIMAL_MAX_BOND, useWildAnimals } from '@/data/wild-animals';
@@ -136,6 +137,7 @@ export default function WildeDierenScreen() {
 
   return (
     <SafeAreaView style={styles.safeArea} edges={['top']}>
+      <SeoHead path="/wilde-dieren" title="Wilde Dieren" description="Voertroggen, favoriet eten en vriendschap opbouwen met wilde dieren in Heartopia." />
       <ScreenHeader gradient={['#8FBF6E', '#C9E6A8']} icon="🦊" title={s.title} subtitle={s.subtitle} />
 
       {view === 'map' ? (

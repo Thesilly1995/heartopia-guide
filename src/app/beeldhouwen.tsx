@@ -1,4 +1,5 @@
 import { HobbyListScreen } from '@/components/heartopia/hobby-list-screen';
+import { SeoHead } from '@/components/heartopia/seo-head';
 import { COLORS } from '@/constants/heartopia-colors';
 import { usePumpkinSculptures } from '@/data/pumpkin-sculptures';
 import { useSandSculptures } from '@/data/sand-sculptures';
@@ -36,6 +37,7 @@ const TITLE = { nl: 'Beeldhouwen', en: 'Sculpting', es: 'Escultura', pt: 'Escult
 const SAND_LABEL = { nl: 'Zand', en: 'Sand', es: 'Arena', pt: 'Areia', fr: 'Sable', de: 'Sand' };
 const SNOW_LABEL = { nl: 'Sneeuw', en: 'Snow', es: 'Nieve', pt: 'Neve', fr: 'Neige', de: 'Schnee' };
 const PUMPKIN_LABEL = { nl: 'Pompoen', en: 'Pumpkin', es: 'Calabaza', pt: 'Abóbora', fr: 'Citrouille', de: 'Kürbis' };
+const PUZZLES_LABEL = { nl: "Puzzels, Boeken & CD's", en: 'Puzzles, Books & Records', es: 'Puzzles, Libros y Discos', pt: 'Quebra-cabeças, Livros e Discos', fr: 'Puzzles, Livres et Disques', de: 'Puzzles, Bücher & Schallplatten' };
 
 export default function BeeldhouwenScreen() {
   const sandSculptures = useSandSculptures();
@@ -43,16 +45,23 @@ export default function BeeldhouwenScreen() {
   const pumpkinSculptures = usePumpkinSculptures();
   const { language } = useLanguage();
   return (
-    <HobbyListScreen
+    <>
+      <SeoHead path="/beeldhouwen" title="Beeldhouwen" description="Zand-, sneeuw- en pompoensculpturen in Heartopia: alle ontwerpen en hoe je ze maakt." />
+      <HobbyListScreen
       title={TITLE[language]}
       icon="🏖️"
       gradient={[COLORS.yellow, COLORS.sky]}
       storageKey="beeldhouwen"
+      relatedLinks={[
+        { href: '/ocean-cleanup', icon: '🌊', label: 'Ocean Cleanup' },
+        { href: '/puzzels-boeken', icon: '🧩', label: PUZZLES_LABEL[language] },
+      ]}
       subTabs={[
         { key: 'zand', label: SAND_LABEL[language], items: sandSculptures, disclaimer: SAND_DISCLAIMER[language], levelCap: 5 },
         { key: 'sneeuw', label: SNOW_LABEL[language], items: snowSculptures, disclaimer: SNOW_DISCLAIMER[language], levelCap: 5 },
         { key: 'pompoen', label: PUMPKIN_LABEL[language], items: pumpkinSculptures, disclaimer: PUMPKIN_DISCLAIMER[language], levelCap: 5 },
       ]}
-    />
+      />
+    </>
   );
 }

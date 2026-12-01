@@ -5,6 +5,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { DisclaimerBox } from '@/components/heartopia/disclaimer-box';
 import { PremiumLockedView } from '@/components/heartopia/premium-locked';
 import { ScreenHeader } from '@/components/heartopia/screen-header';
+import { SeoHead } from '@/components/heartopia/seo-head';
 import { ZoomableImage } from '@/components/heartopia/zoomable-image';
 import { COLORS, ThemeColors, useHeartopiaColors } from '@/constants/heartopia-colors';
 import { useNextEventName, useNextEventRecipes } from '@/data/next-event-recipes';
@@ -79,6 +80,7 @@ export default function NextEventScreen() {
 
   return (
     <SafeAreaView style={styles.safeArea} edges={['top']}>
+      <SeoHead path="/volgend-event" title="Volgend Event" description="Alvast verzamelen voor het volgende Heartopia-event." />
       <ScreenHeader gradient={[COLORS.coral, COLORS.yellow]} icon="📅" title={s.title} subtitle={s.subtitle} />
       {premium ? (
         <FlatList

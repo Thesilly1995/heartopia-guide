@@ -1,4 +1,5 @@
 import { CollectionListScreen } from '@/components/heartopia/collection-list-screen';
+import { SeoHead } from '@/components/heartopia/seo-head';
 import { COLORS } from '@/constants/heartopia-colors';
 import { useBooks, usePuzzles, useRecords } from '@/data/collections';
 import { useLanguage } from '@/hooks/use-language';
@@ -62,7 +63,9 @@ export default function PuzzelsBoekenScreen() {
   const records = useRecords();
 
   return (
-    <CollectionListScreen
+    <>
+      <SeoHead path="/puzzels-boeken" title="Puzzels, Boeken & CD's" description="Alle puzzels, boeken en cd's uit Heartopia's Other Collections overzichtelijk verzameld." />
+      <CollectionListScreen
       title={s.title}
       icon="🧩"
       gradient={[COLORS.sky, COLORS.coral]}
@@ -73,6 +76,7 @@ export default function PuzzelsBoekenScreen() {
         { key: 'boeken', label: s.booksLabel, items: books },
         { key: 'cds', label: s.recordsLabel, items: records },
       ]}
-    />
+      />
+    </>
   );
 }

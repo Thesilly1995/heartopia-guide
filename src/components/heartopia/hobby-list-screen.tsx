@@ -8,6 +8,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { EventGroup, EventGroupsList } from '@/components/heartopia/event-groups-list';
 import { HobbyLevelBox } from '@/components/heartopia/hobby-level-box';
 import { RarityPill } from '@/components/heartopia/rarity-pill';
+import { RelatedLink, RelatedPages } from '@/components/heartopia/related-pages';
 import { StarRow } from '@/components/heartopia/star-row';
 import { ColorKey, ThemeColors, useHeartopiaColors } from '@/constants/heartopia-colors';
 import { HOBBY_LEVEL_MAX, HobbyLevelKey, useHobbyLevels } from '@/data/hobby-levels';
@@ -257,6 +258,7 @@ export function HobbyListScreen({
   gradient,
   storageKey,
   levelKey,
+  relatedLinks,
 }: {
   title: string;
   icon: string;
@@ -266,6 +268,8 @@ export function HobbyListScreen({
   storageKey: string;
   /** Als gezet: toont bovenaan de header een invoerveld voor het eigen hobby-niveau, gedeeld met de tegel op Home. */
   levelKey?: HobbyLevelKey;
+  /** Optionele "Ontdek ook"-links naar verwante pagina's, onderaan de lijst. */
+  relatedLinks?: RelatedLink[];
 }) {
   const colors = useHeartopiaColors();
   const styles = useMemo(() => makeStyles(colors), [colors]);
@@ -621,6 +625,7 @@ export function HobbyListScreen({
             onSetStar={setItemStar}
             bestResultLabel={s.bestResult}
           />
+          <RelatedPages language={language} links={relatedLinks ?? []} />
         </ScrollView>
       </SafeAreaView>
     );
@@ -633,6 +638,7 @@ export function HobbyListScreen({
         keyExtractor={(item) => item.name}
         contentContainerStyle={styles.listContent}
         ListHeaderComponent={listHeader}
+        ListFooterComponent={<RelatedPages language={language} links={relatedLinks ?? []} />}
         renderItem={({ item }) => {
           const isOpen = openName === item.name;
           const weatherMatch = hasWeather && weatherFilter !== 'Alle' && !!item.weather?.includes(weatherFilter);
