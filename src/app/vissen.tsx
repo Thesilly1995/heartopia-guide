@@ -15,6 +15,7 @@ export default function VissenScreen() {
       icon="🎣"
       gradient={[COLORS.sky, COLORS.coral]}
       storageKey="vissen"
+      levelKey="vissen"
       subTabs={[
         { key: 'all', label: ALL_TAB_LABEL[language], items: fish },
         { key: 'events', label: eventsTabLabel(language), eventGroups },

@@ -49,9 +49,9 @@ export default function BeeldhouwenScreen() {
       gradient={[COLORS.yellow, COLORS.sky]}
       storageKey="beeldhouwen"
       subTabs={[
-        { key: 'zand', label: SAND_LABEL[language], items: sandSculptures, disclaimer: SAND_DISCLAIMER[language] },
-        { key: 'sneeuw', label: SNOW_LABEL[language], items: snowSculptures, disclaimer: SNOW_DISCLAIMER[language] },
-        { key: 'pompoen', label: PUMPKIN_LABEL[language], items: pumpkinSculptures, disclaimer: PUMPKIN_DISCLAIMER[language] },
+        { key: 'zand', label: SAND_LABEL[language], items: sandSculptures, disclaimer: SAND_DISCLAIMER[language], levelCap: 5 },
+        { key: 'sneeuw', label: SNOW_LABEL[language], items: snowSculptures, disclaimer: SNOW_DISCLAIMER[language], levelCap: 5 },
+        { key: 'pompoen', label: PUMPKIN_LABEL[language], items: pumpkinSculptures, disclaimer: PUMPKIN_DISCLAIMER[language], levelCap: 5 },
       ]}
     />
   );

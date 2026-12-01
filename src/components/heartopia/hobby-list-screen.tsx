@@ -6,9 +6,11 @@ import { FlatList, Pressable, ScrollView, StyleSheet, Text, TextInput, View } fr
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { EventGroup, EventGroupsList } from '@/components/heartopia/event-groups-list';
+import { HobbyLevelBox } from '@/components/heartopia/hobby-level-box';
 import { RarityPill } from '@/components/heartopia/rarity-pill';
 import { StarRow } from '@/components/heartopia/star-row';
 import { ColorKey, ThemeColors, useHeartopiaColors } from '@/constants/heartopia-colors';
+import { HOBBY_LEVEL_MAX, HobbyLevelKey, useHobbyLevels } from '@/data/hobby-levels';
 import { Language, useLanguage } from '@/hooks/use-language';
 
 export interface HobbyItem {
@@ -39,6 +41,8 @@ export interface HobbySubTab {
   disclaimer?: string;
   /** Toont, i.p.v. de normale gefilterde lijst, items gegroepeerd per event met een kopje — zoek/filter-chips worden dan verborgen. */
   eventGroups?: EventGroup[];
+  /** Max hobby-niveau voor déze subtab specifiek (bv. Zand/Sneeuw/Pompoen bij Beeldhouwen hebben elk hun eigen niveau). */
+  levelCap?: number;
 }
 
 const LEVEL_FILTERS = ['Alle', 1, 3, 5, 7, 9] as const;
@@ -252,6 +256,7 @@ export function HobbyListScreen({
   subTabs,
   gradient,
   storageKey,
+  levelKey,
 }: {
   title: string;
   icon: string;
@@ -259,6 +264,8 @@ export function HobbyListScreen({
   subTabs?: HobbySubTab[];
   gradient: [string, string];
   storageKey: string;
+  /** Als gezet: toont bovenaan de header een invoerveld voor het eigen hobby-niveau, gedeeld met de tegel op Home. */
+  levelKey?: HobbyLevelKey;
 }) {
   const colors = useHeartopiaColors();
   const styles = useMemo(() => makeStyles(colors), [colors]);
@@ -281,6 +288,8 @@ export function HobbyListScreen({
   const [activeSub, setActiveSub] = useState<string>(subTabs?.[0]?.key ?? '');
   const [stars, setStars] = useState<Record<string, number>>({});
   const [mastery, setMastery] = useState<Record<string, boolean>>({});
+  const { levels: hobbyLevels, setLevel: setHobbyLevel } = useHobbyLevels();
+  const [subLevels, setSubLevels] = useState<Record<string, string>>({});
 
   const weatherFilter = weatherIndex === -1 ? 'Alle' : WEATHER_WORDS[language][weatherIndex];
   const timeFilter = timeIndex === -1 ? 'Alle' : TIME_WORDS[language][timeIndex];
@@ -297,6 +306,21 @@ export function HobbyListScreen({
     return ['Alle', ...unique.sort((a, b) => a.localeCompare(b))];
   }, [activeItems, hasSpot]);
   const activeStorageKey = subTabs ? `${storageKey}:${activeSub}` : storageKey;
+  const subLevelsStorageKey = `heartopia:${storageKey}:niveaus`;
+
+  useEffect(() => {
+    AsyncStorage.getItem(subLevelsStorageKey)
+      .then((raw) => setSubLevels(raw ? JSON.parse(raw) : {}))
+      .catch(() => {});
+  }, [subLevelsStorageKey]);
+
+  const setSubLevel = (subKey: string, value: string, max: number) => {
+    const digits = value.replace(/[^0-9]/g, '');
+    const clamped = digits === '' ? '' : String(Math.min(max, Number(digits)));
+    const updated = { ...subLevels, [subKey]: clamped };
+    setSubLevels(updated);
+    AsyncStorage.setItem(subLevelsStorageKey, JSON.stringify(updated)).catch(() => {});
+  };
 
   // Sterren delen dezelfde sleutel voor alle subtabs van dit scherm (en het
   // "Huidig Event"-scherm op home, zie `app/events.tsx`) zodat een score die
@@ -442,6 +466,24 @@ export function HobbyListScreen({
         )}
 
         {!isEventTab && <Text style={styles.headerCount}>{s.itemsInGuide(visibleItems.length)}</Text>}
+
+        {!isEventTab && levelKey && (
+          <HobbyLevelBox
+            language={language}
+            value={hobbyLevels[levelKey] ?? ''}
+            max={HOBBY_LEVEL_MAX[levelKey]}
+            onChange={(v) => setHobbyLevel(levelKey, v)}
+          />
+        )}
+
+        {!isEventTab && activeTab?.levelCap !== undefined && (
+          <HobbyLevelBox
+            language={language}
+            value={subLevels[activeSub] ?? ''}
+            max={activeTab.levelCap}
+            onChange={(v) => setSubLevel(activeSub, v, activeTab.levelCap!)}
+          />
+        )}
 
         {!isEventTab && (
         <>

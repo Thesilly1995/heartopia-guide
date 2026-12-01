@@ -1,6 +1,5 @@
-import AsyncStorage from '@react-native-async-storage/async-storage';
 import { Link } from 'expo-router';
-import { useEffect, useMemo, useState } from 'react';
+import { useMemo, useState } from 'react';
 import { Modal, Platform, Pressable, ScrollView, StyleSheet, Switch, Text, TextInput, TouchableOpacity, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
@@ -12,6 +11,7 @@ import { PLOT_CALENDAR_IMAGE_URL } from '@/constants/remote';
 import { useBubblesProgress } from '@/data/bubbles-progress';
 import { useDailyPlots } from '@/data/daily-plots';
 import { useCurrentEventMeta } from '@/data/event-meta';
+import { HobbyLevelKey, useHobbyLevels } from '@/data/hobby-levels';
 import { useMeteorSpots } from '@/data/meteor-spots';
 import { useMissionsProgress } from '@/data/missions-progress';
 import { useRainbowSpots } from '@/data/rainbow-spots';
@@ -26,7 +26,7 @@ type LocalizedText = { nl: string; en: string; es: string; pt: string; fr: strin
 
 const SECTIONS: {
   label: LocalizedText;
-  items: { href: string | null; icon: string; title: LocalizedText; desc: LocalizedText; langs?: ('nl' | 'en' | 'es' | 'pt' | 'fr' | 'de')[]; levelKey?: string }[];
+  items: { href: string | null; icon: string; title: LocalizedText; desc: LocalizedText; langs?: ('nl' | 'en' | 'es' | 'pt' | 'fr' | 'de')[]; levelKey?: HobbyLevelKey }[];
 }[] = [
   {
     label: { nl: "Hobby's", en: 'Hobbies', es: 'Aficiones', pt: 'Hobbies', fr: 'Loisirs', de: 'Hobbys' },
@@ -195,20 +195,7 @@ export default function HomeScreen() {
   const [comingSoonKey, setComingSoonKey] = useState<string | null>(null);
   const [serverPickerOpen, setServerPickerOpen] = useState(false);
   const [langPickerOpen, setLangPickerOpen] = useState(false);
-  const [hobbyLevels, setHobbyLevels] = useState<Record<string, string>>({});
-
-  useEffect(() => {
-    AsyncStorage.getItem('heartopia:hobbyniveaus')
-      .then((raw) => setHobbyLevels(raw ? JSON.parse(raw) : {}))
-      .catch(() => {});
-  }, []);
-
-  const saveHobbyLevel = (key: string, value: string) => {
-    const digits = value.replace(/[^0-9]/g, '').slice(0, 3);
-    const updated = { ...hobbyLevels, [key]: digits };
-    setHobbyLevels(updated);
-    AsyncStorage.setItem('heartopia:hobbyniveaus', JSON.stringify(updated)).catch(() => {});
-  };
+  const { levels: hobbyLevels, setLevel: saveHobbyLevel } = useHobbyLevels();
   const dailyPlots = useDailyPlots();
   const eventMeta = useCurrentEventMeta();
   const rainbowSpots = useRainbowSpots();

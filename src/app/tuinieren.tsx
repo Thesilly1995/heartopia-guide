@@ -14,6 +14,7 @@ export default function TuinierenScreen() {
       icon="🌱"
       gradient={[COLORS.forestSoft, COLORS.yellow]}
       storageKey="tuinieren"
+      levelKey="tuinieren"
       subTabs={[
         { key: 'gewassen', label: { nl: 'Gewassen', en: 'Crops', es: 'Cultivos', pt: 'Cultivos', fr: 'Cultures', de: 'Anbauprodukte' }[language], items: crops },
         { key: 'bloemen', label: { nl: 'Bloemen', en: 'Flowers', es: 'Flores', pt: 'Flores', fr: 'Fleurs', de: 'Blumen' }[language], items: flowers },

@@ -3,6 +3,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { FlatList, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { HobbyLevelBox } from '@/components/heartopia/hobby-level-box';
 import { InfoCard } from '@/components/heartopia/info-card';
 import { LevelStepper } from '@/components/heartopia/level-stepper';
 import { ScreenHeader } from '@/components/heartopia/screen-header';
@@ -23,6 +24,8 @@ const ACTIONS_KEY = 'heartopia:huisdieren:acties';
 const FEEDING_KEY = 'heartopia:huisdieren:voeding-items';
 const NAMES_KEY = 'heartopia:huisdieren:namen';
 const TRIED_DISHES_KEY = 'heartopia:huisdieren:geprobeerde-gerechten';
+const PET_LEVEL_KEY = 'heartopia:huisdieren:niveau';
+const PET_LEVEL_MAX = 10;
 
 interface FeedingEntry {
   text: string;
@@ -264,31 +267,43 @@ export default function HuisdierenScreen() {
   const [triedDishes, setTriedDishes] = useState<Record<string, string[]>>({});
   const [expandedCategory, setExpandedCategory] = useState<string | null>(null);
   const [sortAz, setSortAz] = useState(false);
+  const [petLevels, setPetLevels] = useState<Record<string, string>>({});
 
   useEffect(() => {
     (async () => {
       try {
-        const [bondsRaw, actionsRaw, feedingRaw, namesRaw, triedRaw] = await Promise.all([
+        const [bondsRaw, actionsRaw, feedingRaw, namesRaw, triedRaw, petLevelsRaw] = await Promise.all([
           AsyncStorage.getItem(BONDS_KEY),
           AsyncStorage.getItem(ACTIONS_KEY),
           AsyncStorage.getItem(FEEDING_KEY),
           AsyncStorage.getItem(NAMES_KEY),
           AsyncStorage.getItem(TRIED_DISHES_KEY),
+          AsyncStorage.getItem(PET_LEVEL_KEY),
         ]);
         setBonds(bondsRaw ? JSON.parse(bondsRaw) : {});
         setActions(actionsRaw ? JSON.parse(actionsRaw) : {});
         setFeeding(feedingRaw ? JSON.parse(feedingRaw) : {});
         setPetNames(namesRaw ? migratePetNames(JSON.parse(namesRaw)) : {});
         setTriedDishes(triedRaw ? JSON.parse(triedRaw) : {});
+        setPetLevels(petLevelsRaw ? JSON.parse(petLevelsRaw) : {});
       } catch {
         setBonds({});
         setActions({});
         setFeeding({});
         setPetNames({});
         setTriedDishes({});
+        setPetLevels({});
       }
     })();
   }, []);
+
+  const setPetLevel = (value: string) => {
+    const digits = value.replace(/[^0-9]/g, '');
+    const clamped = digits === '' ? '' : String(Math.min(PET_LEVEL_MAX, Number(digits)));
+    const updated = { ...petLevels, [tab]: clamped };
+    setPetLevels(updated);
+    AsyncStorage.setItem(PET_LEVEL_KEY, JSON.stringify(updated)).catch(() => {});
+  };
 
   const setBond = async (name: string, value: number) => {
     const updated = { ...bonds, [name]: value };
@@ -426,6 +441,13 @@ export default function HuisdierenScreen() {
         contentContainerStyle={styles.listContent}
         ListHeaderComponent={
           <View style={styles.headerInfo}>
+            <HobbyLevelBox
+              variant="card"
+              language={language}
+              value={petLevels[tab] ?? ''}
+              max={PET_LEVEL_MAX}
+              onChange={setPetLevel}
+            />
             <View style={styles.infoRow}>
               <InfoCard label={s.adoptionSlots} value={tab === 'cats' ? 'Lv.1 / 2 / 5 / 7 / 9' : 'Lv.1 / 4 / 8'} />
               <InfoCard label={s.care} value={s.careValue} />
