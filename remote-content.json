@@ -532,11 +532,11 @@
     {"date": "2026-11-28", "kinds": [{"kind": "snow", "block": "00-06"}]},
     {"date": "2026-11-29", "kinds": [{"kind": "rain", "block": "06-12"}, {"kind": "rain", "block": "18-00"}]},
     {"date": "2026-11-30", "kinds": ["warm_sun"]},
-    {"date": "2026-12-01", "kinds": [{"kind": "rain", "block": "06-12"}, {"kind": "rainbow", "block": "12-18"}]},
+    {"date": "2026-12-01", "kinds": ["warm_sun"]},
     {"date": "2026-12-02", "kinds": ["warm_sun"]},
-    {"date": "2026-12-03", "kinds": ["warm_sun"]},
-    {"date": "2026-12-04", "kinds": [{"kind": "meteor", "block": "00-06"}]},
-    {"date": "2026-12-05", "kinds": ["warm_sun"]},
+    {"date": "2026-12-03", "kinds": [{"kind": "rain", "block": "12-18"}, {"kind": "rainbow", "block": "18-00"}]},
+    {"date": "2026-12-04", "kinds": ["warm_sun"]},
+    {"date": "2026-12-05", "kinds": [{"kind": "meteor", "block": "18-00"}]},
     {"date": "2026-12-06", "kinds": [{"kind": "rain", "block": "00-06"}, {"kind": "rain", "block": "18-00"}]}
   ],
   "codes": [
