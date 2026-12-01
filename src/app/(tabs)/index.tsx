@@ -360,7 +360,7 @@ export default function HomeScreen() {
                 if (item.href) {
                   const card = (
                     <Link href={item.href as never} asChild>
-                      <TouchableOpacity style={[styles.card, item.levelKey && styles.cardShortened]}>
+                      <TouchableOpacity style={StyleSheet.flatten([styles.card, item.levelKey && styles.cardShortened])}>
                         <Text style={styles.cardIcon}>{item.icon}</Text>
                         <View style={styles.cardText}>
                           <Text style={styles.cardTitle}>{item.title[language]}</Text>
@@ -568,7 +568,7 @@ function makeStyles(c: ThemeColors) {
     cardTitle: { color: c.forest, fontSize: 16, fontWeight: '600' },
     cardDesc: { color: c.forestSoft, fontSize: 12, marginTop: 2 },
     cardDescComingSoon: { color: c.coralDark, fontWeight: '700' },
-    cardRow: { flexDirection: 'row', alignItems: 'stretch', gap: 8 },
+    cardRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },
     cardShortened: { flex: 1 },
     hobbyLevelBox: {
       flexDirection: 'row',
@@ -577,6 +577,7 @@ function makeStyles(c: ThemeColors) {
       backgroundColor: c.card,
       borderRadius: 16,
       paddingHorizontal: 10,
+      paddingVertical: 10,
       borderWidth: 1,
       borderColor: c.line,
     },
