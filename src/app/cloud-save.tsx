@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
+import { Platform, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { PremiumLockedView } from '@/components/heartopia/premium-locked';
@@ -201,11 +201,15 @@ export default function CloudSaveScreen() {
   const { language } = useLanguage();
   const { premium } = usePremium();
   const s = STRINGS[language];
+  // Premium is nooit te koop op web (zie purchases.web.ts), dus de paywall zou hier
+  // iedereen blokkeren — ook Android/iOS-premiumgebruikers die hun eigen back-up
+  // willen terughalen. Alleen inloggen (eigen account/wachtwoord) beveiligt dit al.
+  const unlocked = premium || Platform.OS === 'web';
 
   return (
     <SafeAreaView style={styles.safeArea} edges={['top']}>
       <ScreenHeader gradient={[COLORS.coral, COLORS.yellow]} icon="☁️" title={s.title} subtitle={s.subtitle} />
-      {premium ? <UnlockedContent s={s} styles={styles} /> : <PremiumLockedView text={s.lockedText} />}
+      {unlocked ? <UnlockedContent s={s} styles={styles} /> : <PremiumLockedView text={s.lockedText} />}
     </SafeAreaView>
   );
 }
