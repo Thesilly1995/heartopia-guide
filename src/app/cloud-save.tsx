@@ -14,6 +14,7 @@ const STRINGS = {
   nl: {
     title: 'Cloud Save',
     subtitle: 'Voortgang bewaren & gebruiken op een ander toestel',
+    webExceptionNotice: '⚠️ Let op: dit werkt alleen als je al een actief Premium-abonnement en een Cloud Save-account hebt via de app. Dit is tijdelijk opengesteld op de webversie omdat Heartopedia momenteel niet in de Google Play Store staat.',
     lockedText: 'Cloud save bewaart je voortgang (mastery, sterren, missies, to-do, feedback) online, zodat je die op een ander toestel kan terugzetten.',
     notConfiguredTitle: 'Cloud save wordt nog opgezet',
     notConfiguredText: 'De backend (Supabase) is nog niet gekoppeld aan de app — dit scherm werkt zodra dat klaar is.',
@@ -44,6 +45,7 @@ const STRINGS = {
   en: {
     title: 'Cloud Save',
     subtitle: 'Save your progress & use it on another device',
+    webExceptionNotice: '⚠️ Note: this only works if you already have an active Premium subscription and a Cloud Save account from the app. This is temporarily enabled on the web version because Heartopedia is currently not available on Google Play.',
     lockedText: 'Cloud save stores your progress (mastery, stars, missions, to-do, feedback) online, so you can restore it on another device.',
     notConfiguredTitle: 'Cloud save is still being set up',
     notConfiguredText: 'The backend (Supabase) is not yet connected to the app — this screen will work once that is ready.',
@@ -74,6 +76,7 @@ const STRINGS = {
   es: {
     title: 'Cloud Save',
     subtitle: 'Guarda tu progreso y úsalo en otro dispositivo',
+    webExceptionNotice: '⚠️ Nota: esto solo funciona si ya tienes una suscripción Premium activa y una cuenta de Cloud Save creada en la app. Esto está habilitado temporalmente en la versión web porque Heartopedia no está disponible actualmente en Google Play.',
     lockedText: 'Cloud save guarda tu progreso (mastery, estrellas, misiones, tareas, feedback) en línea, para que puedas restaurarlo en otro dispositivo.',
     notConfiguredTitle: 'Cloud save todavía se está configurando',
     notConfiguredText: 'El backend (Supabase) aún no está conectado a la app — esta pantalla funcionará en cuanto esté listo.',
@@ -104,6 +107,7 @@ const STRINGS = {
   pt: {
     title: 'Cloud Save',
     subtitle: 'Salve seu progresso e use-o em outro aparelho',
+    webExceptionNotice: '⚠️ Nota: isso só funciona se você já tiver uma assinatura Premium ativa e uma conta de Cloud Save criada no app. Isso está habilitado temporariamente na versão web porque o Heartopedia não está disponível atualmente na Google Play.',
     lockedText: 'O cloud save guarda seu progresso (mastery, estrelas, missões, tarefas, feedback) online, para que você possa restaurá-lo em outro aparelho.',
     notConfiguredTitle: 'O cloud save ainda está sendo configurado',
     notConfiguredText: 'O backend (Supabase) ainda não está conectado ao app — esta tela vai funcionar assim que estiver pronto.',
@@ -134,6 +138,7 @@ const STRINGS = {
   fr: {
     title: 'Cloud Save',
     subtitle: 'Sauvegarde ta progression et utilise-la sur un autre appareil',
+    webExceptionNotice: "⚠️ Remarque : ceci ne fonctionne que si tu as déjà un abonnement Premium actif et un compte Cloud Save créé dans l'app. Ceci est activé temporairement sur la version web car Heartopedia n'est actuellement pas disponible sur Google Play.",
     lockedText: 'Cloud save enregistre ta progression (mastery, étoiles, missions, to-do, feedback) en ligne, pour que tu puisses la restaurer sur un autre appareil.',
     notConfiguredTitle: 'Cloud save est encore en cours de mise en place',
     notConfiguredText: "Le backend (Supabase) n'est pas encore connecté à l'app — cet écran fonctionnera dès que ce sera prêt.",
@@ -164,6 +169,7 @@ const STRINGS = {
   de: {
     title: 'Cloud Save',
     subtitle: 'Sichere deinen Fortschritt & nutze ihn auf einem anderen Gerät',
+    webExceptionNotice: '⚠️ Hinweis: Das funktioniert nur, wenn du bereits ein aktives Premium-Abo und ein Cloud-Save-Konto aus der App hast. Dies ist vorübergehend auf der Webversion aktiviert, weil Heartopedia derzeit nicht bei Google Play verfügbar ist.',
     lockedText: 'Cloud Save speichert deinen Fortschritt (Mastery, Sterne, Missionen, To-do, Feedback) online, damit du ihn auf einem anderen Gerät wiederherstellen kannst.',
     notConfiguredTitle: 'Cloud Save wird noch eingerichtet',
     notConfiguredText: 'Das Backend (Supabase) ist noch nicht mit der App verbunden — dieser Bildschirm funktioniert, sobald das fertig ist.',
@@ -257,6 +263,7 @@ function AuthForm({ s, styles }: { s: Strings; styles: ReturnType<typeof makeSty
 
   return (
     <View style={styles.formCard}>
+      {Platform.OS === 'web' && <Text style={styles.webExceptionNotice}>{s.webExceptionNotice}</Text>}
       <TextInput
         value={email}
         onChangeText={setEmail}
@@ -384,6 +391,7 @@ function makeStyles(c: ThemeColors) {
     centerText: { fontSize: 13, color: c.forestSoft, textAlign: 'center', lineHeight: 19 },
     testNote: { fontSize: 11, color: c.forestSoft, textAlign: 'center', marginTop: 4 },
     formCard: { margin: 16, backgroundColor: c.card, borderWidth: 1, borderColor: c.line, borderRadius: 16, padding: 16, gap: 10 },
+    webExceptionNotice: { fontSize: 12, color: c.coralDark, backgroundColor: c.warningBg, borderWidth: 1, borderColor: c.warningBorder, borderRadius: 10, padding: 10, lineHeight: 17 },
     input: { borderWidth: 1, borderColor: c.line, borderRadius: 12, paddingHorizontal: 12, paddingVertical: 10, fontSize: 14, color: c.forest },
     placeholderColor: { color: c.forestSoft },
     primaryButton: { backgroundColor: c.coral, borderRadius: 12, paddingVertical: 12, alignItems: 'center' },
