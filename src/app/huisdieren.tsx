@@ -44,6 +44,60 @@ function migratePetNames(raw: Record<string, string | string[]>): Record<string,
   return migrated;
 }
 
+/**
+ * Sleutel voor vriendschap/acties/voeding/geprobeerd van één individueel dier
+ * (bv. "Lapjeskat#0", "Lapjeskat#1") i.p.v. van het hele ras — nodig omdat je
+ * meerdere dieren van hetzelfde ras kan adopteren met elk hun eigen voortgang.
+ * Niet UUID-gebaseerd maar op array-positie, net als `petNames` al deed: als
+ * iemand een naam uit het midden van de lijst verwijdert, schuiven de stats
+ * van de erna liggende dieren één plek op. Zelfde bekende beperking als bij
+ * het verwijderen van namen, niet iets nieuws dat dit toevoegt.
+ */
+function instanceKey(breed: string, index: number): string {
+  return `${breed}#${index}`;
+}
+
+/** Namenlijst voor een ras, met altijd minstens 1 (lege) naam zodat er altijd één instantie-paneel getoond wordt. */
+function namesForBreed(petNames: Record<string, string[]>, breed: string): string[] {
+  const list = petNames[breed];
+  return list && list.length > 0 ? list : [''];
+}
+
+/** Hoogste vriendschapsniveau onder alle individuele dieren van dit ras, voor het badge op de ingeklapte raskaart en de "al gebonden"-sortering. */
+function maxBondForBreed(bonds: Record<string, number>, petNames: Record<string, string[]>, breed: string): number {
+  return namesForBreed(petNames, breed).reduce((max, _name, index) => Math.max(max, bonds[instanceKey(breed, index)] || 0), 0);
+}
+
+/** Sleutel had ooit alleen de rasnaam (vóór individuele-dier-tracking); een gemigreerde/nieuwe sleutel bevat altijd '#'. */
+function isLegacyBreedKey(key: string): boolean {
+  return !key.includes('#');
+}
+
+/** Migreert een ras-geïndexeerde map (vriendschap/voeding/geprobeerd) naar instantie 0 van dat ras, zodat bestaande voortgang niet verloren gaat. No-op zodra alles al gemigreerd is (sleutels bevatten dan al '#'). */
+function migrateBreedKeyedRecord<T>(raw: Record<string, T>): Record<string, T> {
+  const migrated: Record<string, T> = {};
+  for (const [key, value] of Object.entries(raw)) {
+    migrated[isLegacyBreedKey(key) ? instanceKey(key, 0) : key] = value;
+  }
+  return migrated;
+}
+
+/** Zelfde migratie als `migrateBreedKeyedRecord`, maar dan voor de samengestelde `ras::actieKey`-sleutels van getrainde acties. */
+function migrateActionKeys(raw: Record<string, number>): Record<string, number> {
+  const migrated: Record<string, number> = {};
+  for (const [key, value] of Object.entries(raw)) {
+    const sep = key.indexOf('::');
+    if (sep === -1) {
+      migrated[key] = value;
+      continue;
+    }
+    const breed = key.slice(0, sep);
+    const actionKey = key.slice(sep + 2);
+    migrated[`${isLegacyBreedKey(breed) ? instanceKey(breed, 0) : breed}::${actionKey}`] = value;
+  }
+  return migrated;
+}
+
 const FAVORITE_FOOD_NOTE = {
   nl: 'Let op: het favoriete eten verschilt per individueel dier, niet per ras.',
   en: 'Note: favorite food differs per individual animal, not per breed.',
@@ -259,8 +313,8 @@ export default function HuisdierenScreen() {
     [tab, s, petFood, CAT_SAFE_FISH, DOG_SAFE_RECIPES, DOG_SAFE_WILD_MUSHROOMS, DOG_SAFE_WILD_FRUIT]
   );
   const [openName, setOpenName] = useState<string | null>(null);
-  const [foodOpenName, setFoodOpenName] = useState<string | null>(null);
-  const [actionsOpenName, setActionsOpenName] = useState<string | null>(null);
+  const [foodOpenKey, setFoodOpenKey] = useState<string | null>(null);
+  const [actionsOpenKey, setActionsOpenKey] = useState<string | null>(null);
   const [foodInput, setFoodInput] = useState('');
   const [bonds, setBonds] = useState<Record<string, number>>({});
   const [actions, setActions] = useState<Record<string, number>>({});
@@ -282,12 +336,22 @@ export default function HuisdierenScreen() {
           AsyncStorage.getItem(TRIED_DISHES_KEY),
           AsyncStorage.getItem(PET_LEVEL_KEY),
         ]);
-        setBonds(bondsRaw ? JSON.parse(bondsRaw) : {});
-        setActions(actionsRaw ? JSON.parse(actionsRaw) : {});
-        setFeeding(feedingRaw ? JSON.parse(feedingRaw) : {});
+        const migratedBonds = migrateBreedKeyedRecord<number>(bondsRaw ? JSON.parse(bondsRaw) : {});
+        const migratedActions = migrateActionKeys(actionsRaw ? JSON.parse(actionsRaw) : {});
+        const migratedFeeding = migrateBreedKeyedRecord<FeedingEntry[]>(feedingRaw ? JSON.parse(feedingRaw) : {});
+        const migratedTried = migrateBreedKeyedRecord<string[]>(triedRaw ? JSON.parse(triedRaw) : {});
+        setBonds(migratedBonds);
+        setActions(migratedActions);
+        setFeeding(migratedFeeding);
         setPetNames(namesRaw ? migratePetNames(JSON.parse(namesRaw)) : {});
-        setTriedDishes(triedRaw ? JSON.parse(triedRaw) : {});
+        setTriedDishes(migratedTried);
         setPetLevels(petLevelsRaw ? JSON.parse(petLevelsRaw) : {});
+        // Meteen terugschrijven in het nieuwe (per-dier-instantie) formaat — zodat dit een
+        // eenmalige migratie is i.p.v. elke keer opnieuw de oude sleutels moeten herkennen.
+        AsyncStorage.setItem(BONDS_KEY, JSON.stringify(migratedBonds)).catch(() => {});
+        AsyncStorage.setItem(ACTIONS_KEY, JSON.stringify(migratedActions)).catch(() => {});
+        AsyncStorage.setItem(FEEDING_KEY, JSON.stringify(migratedFeeding)).catch(() => {});
+        AsyncStorage.setItem(TRIED_DISHES_KEY, JSON.stringify(migratedTried)).catch(() => {});
       } catch {
         setBonds({});
         setActions({});
@@ -411,12 +475,12 @@ export default function HuisdierenScreen() {
   const sortedItems = useMemo(() => {
     if (sortAz) return [...items].sort((a, b) => a.name.localeCompare(b.name));
     return [...items].sort((a, b) => {
-      const aBonded = (bonds[a.name] || 0) > 0;
-      const bBonded = (bonds[b.name] || 0) > 0;
+      const aBonded = maxBondForBreed(bonds, petNames, a.name) > 0;
+      const bBonded = maxBondForBreed(bonds, petNames, b.name) > 0;
       if (aBonded === bBonded) return 0;
       return aBonded ? -1 : 1;
     });
-  }, [items, bonds, sortAz]);
+  }, [items, bonds, petNames, sortAz]);
 
   return (
     <SafeAreaView style={styles.safeArea} edges={['top']}>
@@ -433,7 +497,7 @@ export default function HuisdierenScreen() {
         onTabChange={(k) => {
           setTab(k as 'cats' | 'dogs');
           setOpenName(null);
-          setFoodOpenName(null);
+          setFoodOpenKey(null);
           setFoodInput('');
           setExpandedCategory(null);
         }}
@@ -482,163 +546,170 @@ export default function HuisdierenScreen() {
                   <Text style={styles.cardTitle} numberOfLines={1}>
                     {pet.name}
                   </Text>
-                  {bonds[pet.name] > 0 && <Text style={styles.bondText}>Lv.{bonds[pet.name]}/15</Text>}
+                  {maxBondForBreed(bonds, petNames, pet.name) > 0 && <Text style={styles.bondText}>Lv.{maxBondForBreed(bonds, petNames, pet.name)}/15</Text>}
                 </View>
                 <Text style={styles.chevron}>{isOpen ? '⌄' : '›'}</Text>
               </Pressable>
 
               {isOpen && (
                 <View style={styles.cardBody}>
-                  {(petNames[pet.name] && petNames[pet.name].length > 0 ? petNames[pet.name] : ['']).map((petName, index) => (
-                    <View key={index} style={styles.nameRow}>
-                      {index === 0 && <Text style={styles.nameLabel}>{s.petNameLabel}</Text>}
-                      <TextInput
-                        value={petName}
-                        onChangeText={(text) => setPetNameAt(pet.name, index, text)}
-                        placeholder={s.petNamePlaceholder}
-                        placeholderTextColor={colors.forestSoft}
-                        style={[styles.nameInput, index > 0 && styles.nameInputIndented]}
-                      />
-                      {(petNames[pet.name]?.length || 0) > 1 && (
-                        <Pressable hitSlop={8} onPress={() => removePetNameAt(pet.name, index)}>
-                          <Text style={styles.foodRemoveText}>✕</Text>
+                  <Text style={styles.mutedText}>{s.randomTraits}</Text>
+
+                  {namesForBreed(petNames, pet.name).map((petName, index) => {
+                    const key = instanceKey(pet.name, index);
+                    const isActionsOpen = actionsOpenKey === key;
+                    const isFoodOpen = foodOpenKey === key;
+                    return (
+                      <View key={index} style={[styles.petInstanceBox, index > 0 && styles.petInstanceBoxSpaced]}>
+                        <View style={styles.nameRow}>
+                          <Text style={styles.nameLabel}>{s.petNameLabel}</Text>
+                          <TextInput
+                            value={petName}
+                            onChangeText={(text) => setPetNameAt(pet.name, index, text)}
+                            placeholder={s.petNamePlaceholder}
+                            placeholderTextColor={colors.forestSoft}
+                            style={styles.nameInput}
+                          />
+                          {namesForBreed(petNames, pet.name).length > 1 && (
+                            <Pressable hitSlop={8} onPress={() => removePetNameAt(pet.name, index)}>
+                              <Text style={styles.foodRemoveText}>✕</Text>
+                            </Pressable>
+                          )}
+                        </View>
+
+                        <View style={styles.bondBox}>
+                          <Text style={styles.bondBoxLabel}>{s.friendshipLevel}</Text>
+                          <LevelStepper value={bonds[key] || 0} max={15} onSet={(n) => setBond(key, n)} />
+                        </View>
+
+                        <Pressable style={styles.foodToggleRow} onPress={() => setActionsOpenKey(isActionsOpen ? null : key)}>
+                          <Text style={styles.actionsLabel}>{s.trainedActions}</Text>
+                          <View style={styles.foodToggleRight}>
+                            <Text style={styles.foodCountText}>{s.feedingCount(petActions.length)}</Text>
+                            <Text style={styles.chevron}>{isActionsOpen ? '⌄' : '›'}</Text>
+                          </View>
                         </Pressable>
-                      )}
-                    </View>
-                  ))}
+
+                        {isActionsOpen && (
+                          <View style={styles.actionsList}>
+                            {petActions.map((action) => {
+                              const mapKey = `${key}::${action.key}`;
+                              return (
+                                <View key={action.key} style={styles.actionRow}>
+                                  <Text style={styles.actionLabel} numberOfLines={1}>
+                                    {action.label}
+                                  </Text>
+                                  <StarRow value={actions[mapKey] || 0} onSet={(n) => setAction(key, action.key, n)} />
+                                </View>
+                              );
+                            })}
+                          </View>
+                        )}
+
+                        <Pressable
+                          style={styles.foodToggleRow}
+                          onPress={() => {
+                            setFoodOpenKey(isFoodOpen ? null : key);
+                            setFoodInput('');
+                            setExpandedCategory(null);
+                          }}>
+                          <Text style={styles.actionsLabel}>{s.feedingList}</Text>
+                          <View style={styles.foodToggleRight}>
+                            <Text style={styles.foodCountText}>{s.feedingCount((feeding[key] || []).length)}</Text>
+                            <Text style={styles.chevron}>{isFoodOpen ? '⌄' : '›'}</Text>
+                          </View>
+                        </Pressable>
+
+                        {isFoodOpen && (
+                          <View style={styles.foodSection}>
+                            <Text style={styles.mutedText}>{s.feedingHint}</Text>
+
+                            <View style={styles.foodAddRow}>
+                              <TextInput
+                                value={foodInput}
+                                onChangeText={setFoodInput}
+                                onSubmitEditing={() => addFeedingEntry(key)}
+                                placeholder={s.feedingPlaceholder}
+                                placeholderTextColor={colors.forestSoft}
+                                style={styles.foodInput}
+                              />
+                              <Pressable style={styles.foodAddButton} onPress={() => addFeedingEntry(key)}>
+                                <Text style={styles.foodAddButtonText}>{s.feedingAdd}</Text>
+                              </Pressable>
+                            </View>
+
+                            {(feeding[key] || []).length === 0 ? (
+                              <Text style={styles.mutedText}>{s.feedingEmpty}</Text>
+                            ) : (
+                              <View style={styles.actionsList}>
+                                {(feeding[key] || []).map((entry, entryIndex) => (
+                                  <View key={`${entry.text}-${entryIndex}`} style={styles.foodRow}>
+                                    <Pressable hitSlop={8} onPress={() => toggleFeedingFavorite(key, entryIndex)}>
+                                      <Text style={styles.heartIcon}>{entry.favorite ? '❤️' : '🤍'}</Text>
+                                    </Pressable>
+                                    <Pressable hitSlop={8} onPress={() => toggleFeedingDisliked(key, entryIndex)}>
+                                      <Text style={[styles.crossIcon, entry.disliked && styles.crossIconActive]}>✕</Text>
+                                    </Pressable>
+                                    <Text style={styles.foodLabel} numberOfLines={1}>
+                                      {entry.text}
+                                    </Text>
+                                    <Pressable hitSlop={8} onPress={() => removeFeedingEntry(key, entryIndex)}>
+                                      <Text style={styles.foodRemoveText}>✕</Text>
+                                    </Pressable>
+                                  </View>
+                                ))}
+                              </View>
+                            )}
+
+                            <Text style={[styles.mutedText, styles.triedIntro]}>{s.triedHint}</Text>
+
+                            {TRIED_ITEMS.map((category) => {
+                              const categoryKey = `${key}::${category.label}`;
+                              const isCategoryOpen = expandedCategory === categoryKey;
+                              return (
+                                <View key={category.label}>
+                                  <Pressable
+                                    style={styles.foodToggleRow}
+                                    onPress={() => setExpandedCategory(isCategoryOpen ? null : categoryKey)}>
+                                    <Text style={styles.triedToggleText}>{category.label}</Text>
+                                    <View style={styles.foodToggleRight}>
+                                      <Text style={styles.foodCountText}>{s.feedingCount(category.items.length)}</Text>
+                                      <Text style={styles.chevron}>{isCategoryOpen ? '⌄' : '›'}</Text>
+                                    </View>
+                                  </Pressable>
+
+                                  {isCategoryOpen && (
+                                    <View style={styles.triedSection}>
+                                      {category.items.map((food) => {
+                                        const tried = (triedDishes[key] || []).includes(food.name);
+                                        return (
+                                          <Pressable
+                                            key={food.name}
+                                            style={styles.triedRow}
+                                            onPress={() => toggleTriedDish(key, food.name)}>
+                                            <View style={[styles.checkbox, tried && styles.checkboxActive]}>
+                                              {tried && <Text style={styles.checkmark}>✓</Text>}
+                                            </View>
+                                            <Text style={styles.triedLabel} numberOfLines={1}>
+                                              {food.emoji} {food.name}
+                                            </Text>
+                                          </Pressable>
+                                        );
+                                      })}
+                                    </View>
+                                  )}
+                                </View>
+                              );
+                            })}
+                          </View>
+                        )}
+                      </View>
+                    );
+                  })}
+
                   <Pressable style={styles.addNameButton} onPress={() => addPetName(pet.name)}>
                     <Text style={styles.addNameButtonText}>{s.petNameAdd}</Text>
                   </Pressable>
-
-                  <Text style={styles.mutedText}>{s.randomTraits}</Text>
-
-                  <View style={styles.bondBox}>
-                    <Text style={styles.bondBoxLabel}>{s.friendshipLevel}</Text>
-                    <LevelStepper value={bonds[pet.name] || 0} max={15} onSet={(n) => setBond(pet.name, n)} />
-                  </View>
-
-                  <Pressable
-                    style={styles.foodToggleRow}
-                    onPress={() => setActionsOpenName(actionsOpenName === pet.name ? null : pet.name)}>
-                    <Text style={styles.actionsLabel}>{s.trainedActions}</Text>
-                    <View style={styles.foodToggleRight}>
-                      <Text style={styles.foodCountText}>{s.feedingCount(petActions.length)}</Text>
-                      <Text style={styles.chevron}>{actionsOpenName === pet.name ? '⌄' : '›'}</Text>
-                    </View>
-                  </Pressable>
-
-                  {actionsOpenName === pet.name && (
-                    <View style={styles.actionsList}>
-                      {petActions.map((action) => {
-                        const mapKey = `${pet.name}::${action.key}`;
-                        return (
-                          <View key={action.key} style={styles.actionRow}>
-                            <Text style={styles.actionLabel} numberOfLines={1}>
-                              {action.label}
-                            </Text>
-                            <StarRow value={actions[mapKey] || 0} onSet={(n) => setAction(pet.name, action.key, n)} />
-                          </View>
-                        );
-                      })}
-                    </View>
-                  )}
-
-                  <Pressable
-                    style={styles.foodToggleRow}
-                    onPress={() => {
-                      setFoodOpenName(foodOpenName === pet.name ? null : pet.name);
-                      setFoodInput('');
-                      setExpandedCategory(null);
-                    }}>
-                    <Text style={styles.actionsLabel}>{s.feedingList}</Text>
-                    <View style={styles.foodToggleRight}>
-                      <Text style={styles.foodCountText}>{s.feedingCount((feeding[pet.name] || []).length)}</Text>
-                      <Text style={styles.chevron}>{foodOpenName === pet.name ? '⌄' : '›'}</Text>
-                    </View>
-                  </Pressable>
-
-                  {foodOpenName === pet.name && (
-                    <View style={styles.foodSection}>
-                      <Text style={styles.mutedText}>{s.feedingHint}</Text>
-
-                      <View style={styles.foodAddRow}>
-                        <TextInput
-                          value={foodInput}
-                          onChangeText={setFoodInput}
-                          onSubmitEditing={() => addFeedingEntry(pet.name)}
-                          placeholder={s.feedingPlaceholder}
-                          placeholderTextColor={colors.forestSoft}
-                          style={styles.foodInput}
-                        />
-                        <Pressable style={styles.foodAddButton} onPress={() => addFeedingEntry(pet.name)}>
-                          <Text style={styles.foodAddButtonText}>{s.feedingAdd}</Text>
-                        </Pressable>
-                      </View>
-
-                      {(feeding[pet.name] || []).length === 0 ? (
-                        <Text style={styles.mutedText}>{s.feedingEmpty}</Text>
-                      ) : (
-                        <View style={styles.actionsList}>
-                          {(feeding[pet.name] || []).map((entry, index) => (
-                            <View key={`${entry.text}-${index}`} style={styles.foodRow}>
-                              <Pressable hitSlop={8} onPress={() => toggleFeedingFavorite(pet.name, index)}>
-                                <Text style={styles.heartIcon}>{entry.favorite ? '❤️' : '🤍'}</Text>
-                              </Pressable>
-                              <Pressable hitSlop={8} onPress={() => toggleFeedingDisliked(pet.name, index)}>
-                                <Text style={[styles.crossIcon, entry.disliked && styles.crossIconActive]}>✕</Text>
-                              </Pressable>
-                              <Text style={styles.foodLabel} numberOfLines={1}>
-                                {entry.text}
-                              </Text>
-                              <Pressable hitSlop={8} onPress={() => removeFeedingEntry(pet.name, index)}>
-                                <Text style={styles.foodRemoveText}>✕</Text>
-                              </Pressable>
-                            </View>
-                          ))}
-                        </View>
-                      )}
-
-                      <Text style={[styles.mutedText, styles.triedIntro]}>{s.triedHint}</Text>
-
-                      {TRIED_ITEMS.map((category) => {
-                        const isCategoryOpen = expandedCategory === category.label;
-                        return (
-                          <View key={category.label}>
-                            <Pressable
-                              style={styles.foodToggleRow}
-                              onPress={() => setExpandedCategory(isCategoryOpen ? null : category.label)}>
-                              <Text style={styles.triedToggleText}>{category.label}</Text>
-                              <View style={styles.foodToggleRight}>
-                                <Text style={styles.foodCountText}>{s.feedingCount(category.items.length)}</Text>
-                                <Text style={styles.chevron}>{isCategoryOpen ? '⌄' : '›'}</Text>
-                              </View>
-                            </Pressable>
-
-                            {isCategoryOpen && (
-                              <View style={styles.triedSection}>
-                                {category.items.map((food) => {
-                                  const tried = (triedDishes[pet.name] || []).includes(food.name);
-                                  return (
-                                    <Pressable
-                                      key={food.name}
-                                      style={styles.triedRow}
-                                      onPress={() => toggleTriedDish(pet.name, food.name)}>
-                                      <View style={[styles.checkbox, tried && styles.checkboxActive]}>
-                                        {tried && <Text style={styles.checkmark}>✓</Text>}
-                                      </View>
-                                      <Text style={styles.triedLabel} numberOfLines={1}>
-                                        {food.emoji} {food.name}
-                                      </Text>
-                                    </Pressable>
-                                  );
-                                })}
-                              </View>
-                            )}
-                          </View>
-                        );
-                      })}
-                    </View>
-                  )}
                 </View>
               )}
             </View>
@@ -690,10 +761,11 @@ function makeStyles(c: ThemeColors) {
     crossIconActive: { color: c.coralDark },
     foodLabel: { flex: 1, fontSize: 12, color: c.forest },
     foodRemoveText: { fontSize: 13, color: c.forestSoft },
+    petInstanceBox: { gap: 2 },
+    petInstanceBoxSpaced: { marginTop: 14, paddingTop: 14, borderTopWidth: 1, borderTopColor: c.line },
     nameRow: { flexDirection: 'row', alignItems: 'center', gap: 8, marginBottom: 10 },
     nameLabel: { fontSize: 12, fontWeight: '700', color: c.forest, width: 40 },
     nameInput: { flex: 1, borderWidth: 1, borderColor: c.line, borderRadius: 10, paddingHorizontal: 10, paddingVertical: 7, fontSize: 13, color: c.forest, backgroundColor: c.card },
-    nameInputIndented: { marginLeft: 48 },
     addNameButton: { alignSelf: 'flex-start', marginBottom: 10 },
     addNameButtonText: { fontSize: 12, fontWeight: '700', color: c.coral },
     triedToggleText: { fontSize: 12, fontWeight: '700', color: c.forest },
