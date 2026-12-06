@@ -53,3 +53,9 @@ export function useNextEventPrepImage(): string | null {
   const { payload } = useRemoteContent();
   return payload?.nextEventPrepImage ?? null;
 }
+
+/** Startdatum (ISO) van het aankomende event, of null als die nog niet bekend is. */
+export function useNextEventStartDate(): string | null {
+  const { payload } = useRemoteContent();
+  return payload?.nextEventStartDate ?? null;
+}
