@@ -8,7 +8,7 @@ import { ScreenHeader } from '@/components/heartopia/screen-header';
 import { SeoHead } from '@/components/heartopia/seo-head';
 import { ZoomableImage } from '@/components/heartopia/zoomable-image';
 import { COLORS, ThemeColors, useHeartopiaColors } from '@/constants/heartopia-colors';
-import { useNextEventName, useNextEventPrepImage, useNextEventRecipes } from '@/data/next-event-recipes';
+import { useNextEventName, useNextEventPrepImage, useNextEventRecipes, useNextEventStartDate } from '@/data/next-event-recipes';
 import { useLanguage } from '@/hooks/use-language';
 import { usePremium } from '@/hooks/use-premium';
 
@@ -29,6 +29,7 @@ const STRINGS = {
   nl: {
     title: 'Volgend Event',
     subtitle: 'Alvast verzamelen voor het volgende event',
+    startsOn: (date: string) => `Begint ${date}`,
     lockedText:
       'Zodra bekend is welke gerechten in het volgende event komen, zie je hier vast welke crops en ingrediënten je kunt gaan verzamelen.',
     disclaimer: 'Dit is ter voorbereiding op nieuwe recepten die gaan komen bij een aankomend event — je kunt ze nog niet koken, maar de ingrediënten alvast verzamelen helpt om er klaar voor te zijn.',
@@ -38,6 +39,7 @@ const STRINGS = {
   en: {
     title: 'Next Event',
     subtitle: 'Get a head start collecting for the next event',
+    startsOn: (date: string) => `Starts ${date}`,
     lockedText: 'Once we know which recipes are coming in the next event, you will see here which crops and ingredients to start collecting.',
     disclaimer: 'This is to help you prepare for new recipes coming with an upcoming event — you cannot cook them yet, but collecting the ingredients in advance helps you be ready.',
     empty: 'Nothing known yet — once we know which recipes are coming, they will show up here.',
@@ -46,6 +48,7 @@ const STRINGS = {
   es: {
     title: 'Próximo Evento',
     subtitle: 'Adelántate recolectando para el próximo evento',
+    startsOn: (date: string) => `Comienza el ${date}`,
     lockedText: 'En cuanto sepamos qué recetas llegarán en el próximo evento, verás aquí qué cultivos e ingredientes puedes ir recolectando.',
     disclaimer: 'Esto sirve para prepararte para nuevas recetas que llegarán con un próximo evento — todavía no puedes cocinarlas, pero recolectar los ingredientes de antemano te ayuda a estar preparado.',
     empty: 'Nada conocido todavía — en cuanto sepamos qué recetas llegarán, aparecerán aquí.',
@@ -54,6 +57,7 @@ const STRINGS = {
   pt: {
     title: 'Próximo Evento',
     subtitle: 'Adiante-se coletando para o próximo evento',
+    startsOn: (date: string) => `Começa em ${date}`,
     lockedText: 'Assim que soubermos quais receitas vêm no próximo evento, você verá aqui quais plantações e ingredientes pode começar a coletar.',
     disclaimer: 'Isso serve para você se preparar para novas receitas que virão com um próximo evento — você ainda não pode cozinhá-las, mas coletar os ingredientes com antecedência ajuda a ficar preparado.',
     empty: 'Nada conhecido ainda — assim que soubermos quais receitas vêm, elas aparecerão aqui.',
@@ -62,6 +66,7 @@ const STRINGS = {
   fr: {
     title: 'Prochain Événement',
     subtitle: "Prends de l'avance en collectant pour le prochain événement",
+    startsOn: (date: string) => `Commence le ${date}`,
     lockedText: "Dès que l'on saura quelles recettes arrivent dans le prochain événement, tu verras ici quelles cultures et quels ingrédients commencer à collecter.",
     disclaimer: "Ceci sert à te préparer pour de nouvelles recettes qui arriveront avec un prochain événement — tu ne peux pas encore les cuisiner, mais collecter les ingrédients à l'avance t'aide à être prêt.",
     empty: "Rien de connu pour l'instant — dès que l'on saura quelles recettes arrivent, elles apparaîtront ici.",
@@ -70,6 +75,7 @@ const STRINGS = {
   de: {
     title: 'Nächstes Event',
     subtitle: 'Schon mal sammeln für das nächste Event',
+    startsOn: (date: string) => `Beginnt am ${date}`,
     lockedText: 'Sobald bekannt ist, welche Rezepte im nächsten Event kommen, siehst du hier, welche Feldfrüchte und Zutaten du schon sammeln kannst.',
     disclaimer: 'Das dient zur Vorbereitung auf neue Rezepte, die mit einem kommenden Event dazukommen — du kannst sie noch nicht kochen, aber die Zutaten vorab zu sammeln hilft dir, bereit zu sein.',
     empty: 'Noch nichts bekannt — sobald wir wissen, welche Rezepte kommen, erscheinen sie hier.',
@@ -87,7 +93,18 @@ export default function NextEventScreen() {
   const eventName = useNextEventName();
   const prepImageKey = useNextEventPrepImage();
   const prepImage = prepImageKey ? PREP_IMAGES[prepImageKey] : undefined;
+  const startDate = useNextEventStartDate();
   const hasPrepContent = recipes.length > 0 || !!prepImage;
+
+  const formattedStartDate = useMemo(() => {
+    if (!startDate) return null;
+    const locale = { nl: 'nl-NL', en: 'en-US', es: 'es-ES', pt: 'pt-BR', fr: 'fr-FR', de: 'de-DE' }[language];
+    const options: Intl.DateTimeFormatOptions =
+      language === 'en' || language === 'es' || language === 'pt' || language === 'fr' || language === 'de'
+        ? { month: 'short', day: 'numeric', year: 'numeric' }
+        : { day: 'numeric', month: 'long', year: 'numeric' };
+    return new Intl.DateTimeFormat(locale, options).format(new Date(startDate));
+  }, [startDate, language]);
 
   return (
     <SafeAreaView style={styles.safeArea} edges={['top']}>
@@ -109,6 +126,7 @@ export default function NextEventScreen() {
                 </View>
               )}
               <DisclaimerBox text={s.disclaimer} />
+              {formattedStartDate && <Text style={styles.startDateText}>{s.startsOn(formattedStartDate)}</Text>}
               {prepImage && <ZoomableImage source={prepImage.source} aspectRatio={prepImage.aspectRatio} />}
             </View>
           }
@@ -149,6 +167,7 @@ function makeStyles(c: ThemeColors) {
     sideEventName: { fontSize: 16, fontWeight: '800', color: c.forest },
     sideEventNote: { fontSize: 11, color: c.forestSoft },
     emptyText: { fontSize: 13, color: c.forestSoft, textAlign: 'center', padding: 24, lineHeight: 19 },
+    startDateText: { fontSize: 12, fontWeight: '700', color: c.forest, textAlign: 'center' },
     card: { backgroundColor: c.card, borderRadius: 16, borderWidth: 1, borderColor: c.line, padding: 14, gap: 10 },
     topRow: { flexDirection: 'row', alignItems: 'center', gap: 12 },
     emojiBadge: { width: 40, height: 40, borderRadius: 20, backgroundColor: c.iconBg, alignItems: 'center', justifyContent: 'center' },

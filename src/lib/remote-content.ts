@@ -275,6 +275,8 @@ export interface RemoteContentPayload {
   nextEventName?: string;
   /** Sleutel van een gebundelde voorbereidings-/ingrediënten-afbeelding voor "Volgend Event" (zie `PREP_IMAGES` in volgend-event.tsx), bv. "christmas-2026". Losstaand van `nextEventRecipes`/`nextEventName` — zo kan een teaser-afbeelding getoond worden ruim vóórdat de exacte recepten/eventnaam bekend zijn. */
   nextEventPrepImage?: string;
+  /** Startdatum (ISO "YYYY-MM-DD") van het event waar `nextEventPrepImage`/`nextEventRecipes` op vooruitlopen, bv. "2026-12-12". */
+  nextEventStartDate?: string;
   weather?: RemoteWeather;
   /** Actieve redemption-codes — ontbreekt dit veld, dan valt de app terug op de gebundelde (per definitie verouderde) standaardlijst. */
   codes?: RemoteCode[];
