@@ -273,6 +273,8 @@ export interface RemoteContentPayload {
   nextEventRecipes?: RemoteEventRecipe[];
   /** Naam van het event waar `nextEventRecipes` bij hoort (bv. "Eerie Eve") — blijft onvertaald, net als andere eventnamen. Optioneel: ontbreekt als er geen recepten zijn, of als het om het hoofdevent zelf gaat. */
   nextEventName?: string;
+  /** Sleutel van een gebundelde voorbereidings-/ingrediënten-afbeelding voor "Volgend Event" (zie `PREP_IMAGES` in volgend-event.tsx), bv. "christmas-2026". Losstaand van `nextEventRecipes`/`nextEventName` — zo kan een teaser-afbeelding getoond worden ruim vóórdat de exacte recepten/eventnaam bekend zijn. */
+  nextEventPrepImage?: string;
   weather?: RemoteWeather;
   /** Actieve redemption-codes — ontbreekt dit veld, dan valt de app terug op de gebundelde (per definitie verouderde) standaardlijst. */
   codes?: RemoteCode[];
