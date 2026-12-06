@@ -8,13 +8,22 @@ import { ScreenHeader } from '@/components/heartopia/screen-header';
 import { SeoHead } from '@/components/heartopia/seo-head';
 import { ZoomableImage } from '@/components/heartopia/zoomable-image';
 import { COLORS, ThemeColors, useHeartopiaColors } from '@/constants/heartopia-colors';
-import { useNextEventName, useNextEventRecipes } from '@/data/next-event-recipes';
+import { useNextEventName, useNextEventPrepImage, useNextEventRecipes } from '@/data/next-event-recipes';
 import { useLanguage } from '@/hooks/use-language';
 import { usePremium } from '@/hooks/use-premium';
 
-const NIGHT_OF_DIVINATION_PREP = require('@/assets/images/events/night-of-divination-prep.jpg');
-const EERIE_EVE_RECIPES = require('@/assets/images/events/eerie-eve-recipes.jpg');
-const MLP_FRIENDSHIP_JOURNEY_PREP = require('@/assets/images/events/my-little-pony-friendship-journey-prep.jpg');
+/**
+ * Voorbereidings-/ingrediëntenafbeeldingen voor "Volgend Event", per sleutel
+ * (zie `nextEventPrepImage` in remote-content.json). Nieuwe afbeelding
+ * toevoegen = bestand hier bundelen + 1 regel in deze map, geen verdere
+ * code-aanpassing nodig om 'm aan/uit te zetten per event.
+ */
+const PREP_IMAGES: Record<string, { source: number; aspectRatio: number }> = {
+  'night-of-divination': { source: require('@/assets/images/events/night-of-divination-prep.jpg'), aspectRatio: 928 / 1152 },
+  'eerie-eve': { source: require('@/assets/images/events/eerie-eve-recipes.jpg'), aspectRatio: 896 / 1200 },
+  'mlp-friendship-journey': { source: require('@/assets/images/events/my-little-pony-friendship-journey-prep.jpg'), aspectRatio: 912 / 1168 },
+  'christmas-2026': { source: require('@/assets/images/events/christmas-2026-possible-ingredients.jpg'), aspectRatio: 896 / 1200 },
+};
 
 const STRINGS = {
   nl: {
@@ -76,7 +85,9 @@ export default function NextEventScreen() {
   const s = STRINGS[language];
   const recipes = useNextEventRecipes();
   const eventName = useNextEventName();
-  const hasPrepContent = recipes.length > 0 || eventName === 'My Little Pony: Friendship Journey';
+  const prepImageKey = useNextEventPrepImage();
+  const prepImage = prepImageKey ? PREP_IMAGES[prepImageKey] : undefined;
+  const hasPrepContent = recipes.length > 0 || !!prepImage;
 
   return (
     <SafeAreaView style={styles.safeArea} edges={['top']}>
@@ -98,13 +109,7 @@ export default function NextEventScreen() {
                 </View>
               )}
               <DisclaimerBox text={s.disclaimer} />
-              {eventName === 'My Little Pony: Friendship Journey' && (
-                <ZoomableImage source={MLP_FRIENDSHIP_JOURNEY_PREP} aspectRatio={912 / 1168} />
-              )}
-              {recipes.length > 0 && !eventName && <ZoomableImage source={NIGHT_OF_DIVINATION_PREP} aspectRatio={928 / 1152} />}
-              {recipes.length > 0 && eventName && eventName !== 'My Little Pony: Friendship Journey' && (
-                <ZoomableImage source={EERIE_EVE_RECIPES} aspectRatio={896 / 1200} />
-              )}
+              {prepImage && <ZoomableImage source={prepImage.source} aspectRatio={prepImage.aspectRatio} />}
             </View>
           }
           ListEmptyComponent={hasPrepContent ? null : <Text style={styles.emptyText}>{s.empty}</Text>}

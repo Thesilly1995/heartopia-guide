@@ -47,3 +47,9 @@ export function useNextEventName(): string | null {
   const { payload } = useRemoteContent();
   return payload?.nextEventName ?? null;
 }
+
+/** Sleutel van de voorbereidings-/ingrediëntenafbeelding voor "Volgend Event" (zie `PREP_IMAGES` in volgend-event.tsx), of null als er nog geen is. */
+export function useNextEventPrepImage(): string | null {
+  const { payload } = useRemoteContent();
+  return payload?.nextEventPrepImage ?? null;
+}
