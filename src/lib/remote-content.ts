@@ -286,6 +286,16 @@ export interface RemoteContentPayload {
    * een echte weekweergave tonen i.p.v. alleen bijzondere dagen te noemen.
    */
   weekForecast?: RemoteWeekForecastDay[];
+  /**
+   * Zet op true zodra de nieuwe app (nieuw package-ID, na de Google
+   * Play-schorsing) een echte, werkende Play Store-link heeft — toont dan een
+   * popup in deze (oude) app die naar `newAppPlayStoreUrl` doorverwijst en
+   * aanraadt om eerst via Cloud Save een back-up te zetten. Weglaten/false =
+   * geen popup (bv. zolang de nieuwe app nog in gesloten test zit).
+   */
+  newAppMigrationActive?: boolean;
+  /** Play Store-URL van de nieuwe app — alleen gebruikt als `newAppMigrationActive` true is. */
+  newAppPlayStoreUrl?: string;
 }
 
 interface RemoteContentState {
