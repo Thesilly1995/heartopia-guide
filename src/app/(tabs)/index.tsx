@@ -96,6 +96,7 @@ const STRINGS = {
     serverModalTitle: 'Kies je server',
     langModalTitle: 'Kies je taal',
     calendarLabel: 'Kalender',
+    footerDisclaimer: 'Heartopedia is een onofficiële, fanmade gids voor het mobiele spel Heartopia. Niet gemaakt door, goedgekeurd door, of verbonden met de officiële ontwikkelaars of uitgever.',
   },
   en: {
     welcome: 'Welcome to',
@@ -113,6 +114,7 @@ const STRINGS = {
     serverModalTitle: 'Choose your server',
     langModalTitle: 'Choose your language',
     calendarLabel: 'Calendar',
+    footerDisclaimer: 'Heartopedia is an unofficial, fan-made guide for the mobile game Heartopia. Not made by, endorsed by, or affiliated with the official developers or publisher.',
   },
   es: {
     welcome: 'Bienvenido a',
@@ -130,6 +132,7 @@ const STRINGS = {
     serverModalTitle: 'Elige tu servidor',
     langModalTitle: 'Elige tu idioma',
     calendarLabel: 'Calendario',
+    footerDisclaimer: 'Heartopedia es una guía no oficial hecha por fans para el juego móvil Heartopia. No está hecha por, respaldada por, ni afiliada con los desarrolladores oficiales o el editor.',
   },
   pt: {
     welcome: 'Bem-vindo(a) ao',
@@ -147,6 +150,7 @@ const STRINGS = {
     serverModalTitle: 'Escolha seu servidor',
     langModalTitle: 'Escolha seu idioma',
     calendarLabel: 'Calendário',
+    footerDisclaimer: 'Heartopedia é um guia não oficial feito por fãs para o jogo mobile Heartopia. Não é feito por, endossado por, ou afiliado aos desenvolvedores oficiais ou à editora.',
   },
   fr: {
     welcome: 'Bienvenue sur',
@@ -164,6 +168,7 @@ const STRINGS = {
     serverModalTitle: 'Choisissez votre serveur',
     langModalTitle: 'Choisissez votre langue',
     calendarLabel: 'Calendrier',
+    footerDisclaimer: "Heartopedia est un guide non officiel réalisé par des fans pour le jeu mobile Heartopia. Non créé par, approuvé par, ni affilié aux développeurs officiels ou à l'éditeur.",
   },
   de: {
     welcome: 'Willkommen bei',
@@ -181,6 +186,7 @@ const STRINGS = {
     serverModalTitle: 'Wähle deinen Server',
     langModalTitle: 'Wähle deine Sprache',
     calendarLabel: 'Kalender',
+    footerDisclaimer: 'Heartopedia ist ein inoffizieller, von Fans erstellter Guide für das Mobile-Game Heartopia. Nicht erstellt von, unterstützt von oder verbunden mit den offiziellen Entwicklern oder dem Publisher.',
   },
 } as const;
 
@@ -429,6 +435,8 @@ export default function HomeScreen() {
             </View>
           );
         })}
+
+        <Text style={styles.footerDisclaimer}>{s.footerDisclaimer}</Text>
       </ScrollView>
 
       <Modal visible={serverPickerOpen} transparent animationType="fade" onRequestClose={() => setServerPickerOpen(false)}>
@@ -485,6 +493,7 @@ function makeStyles(c: ThemeColors) {
   return StyleSheet.create({
     safeArea: { flex: 1, backgroundColor: c.bg },
     scrollContent: { padding: 20, paddingBottom: 40, gap: 4 },
+    footerDisclaimer: { fontSize: 11, color: c.forestSoft, textAlign: 'center', lineHeight: 15, marginTop: 20, paddingHorizontal: 8 },
     header: { paddingVertical: 20, paddingTop: Platform.OS === 'web' ? 56 : 20 },
     headerTopRow: { flexDirection: 'row', alignItems: 'flex-start', justifyContent: 'space-between' },
     headerTopRight: { alignItems: 'flex-end', gap: 6 },
