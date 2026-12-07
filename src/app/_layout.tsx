@@ -8,6 +8,7 @@ import 'react-native-url-polyfill/auto';
 
 import { AnimatedSplashOverlay } from '@/components/animated-icon';
 import { AdBanner } from '@/components/heartopia/ad-banner';
+import { NewAppMigrationModal } from '@/components/heartopia/new-app-migration-modal';
 import { PlayStoreUpdateModal } from '@/components/heartopia/play-store-update-modal';
 import { PremiumLifetimeModal } from '@/components/heartopia/premium-lifetime-modal';
 import { PremiumPromoModal } from '@/components/heartopia/premium-promo-modal';
@@ -17,6 +18,7 @@ import { initializeAdsIfNeeded } from '@/constants/ads';
 import { useHeartopiaColors } from '@/constants/heartopia-colors';
 import { initializePurchasesIfNeeded } from '@/constants/purchases';
 import { AdBannerHeight } from '@/constants/theme';
+import { useNewAppMigration } from '@/data/new-app-migration';
 import { AuthProvider } from '@/hooks/use-auth';
 import { LanguageProvider } from '@/hooks/use-language';
 import { NotificationsProvider } from '@/hooks/use-notifications';
@@ -67,9 +69,25 @@ function AppContent() {
   const lifetimeNoticeShownRef = useRef(false);
   const [showPlayStoreNotice, setShowPlayStoreNotice] = useState(false);
   const [showReviewPrompt, setShowReviewPrompt] = useState(false);
+  const [showNewAppMigration, setShowNewAppMigration] = useState(false);
+  const newAppMigration = useNewAppMigration();
   // Gedeeld tussen alle opstart-popups hieronder, zodat er nooit twee
   // tegelijk verschijnen — wie als eerste "ja" krijgt, wint.
   const anyModalShownRef = useRef(false);
+
+  // Hoogste prioriteit van alle opstart-popups (kortste vertraging): als de app
+  // naar een nieuwe app verhuist (nieuw package-ID na de Google Play-schorsing),
+  // moet iedereen dat zien — ook zonder "al eens getoond"-onderdrukking, want dit
+  // mag gewoon bij elke open terugkomen totdat iemand overstapt.
+  useEffect(() => {
+    if (!newAppMigration.active) return;
+    const timer = setTimeout(() => {
+      if (anyModalShownRef.current) return;
+      anyModalShownRef.current = true;
+      setShowNewAppMigration(true);
+    }, 800);
+    return () => clearTimeout(timer);
+  }, [newAppMigration.active]);
 
   // Op alle schermen behalve (tabs) is er geen bottom-tab-balk die al ruimte
   // reserveert — zonder insets.bottom hier zou de onderkant van scrollbare
@@ -164,6 +182,13 @@ function AppContent() {
       <View style={styles.webContentWrapper}>
         <AnimatedSplashOverlay />
         <UpdateBanner />
+        {newAppMigration.url && (
+          <NewAppMigrationModal
+            visible={showNewAppMigration}
+            onClose={() => setShowNewAppMigration(false)}
+            playStoreUrl={newAppMigration.url}
+          />
+        )}
         <PlayStoreUpdateModal visible={showPlayStoreNotice} onClose={() => setShowPlayStoreNotice(false)} />
         <PremiumPromoModal visible={showPremiumPromo} onClose={() => setShowPremiumPromo(false)} />
         <PremiumLifetimeModal visible={showLifetimeNotice} onClose={() => setShowLifetimeNotice(false)} />
