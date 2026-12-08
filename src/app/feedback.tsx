@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { FlatList, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
+import { FlatList, Linking, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { DisclaimerBox } from '@/components/heartopia/disclaimer-box';
@@ -205,6 +205,26 @@ const STRINGS = {
   },
 } as const;
 
+const URL_SPLIT_PATTERN = /(https?:\/\/[^\s]+)/g;
+
+/** Toont tekst met daarin voorkomende URL's als aantikbare links (bv. voor een aankondiging met een Play Store-link). */
+function LinkedText({ text, style, linkStyle }: { text: string; style: object; linkStyle: object }) {
+  const parts = text.split(URL_SPLIT_PATTERN);
+  return (
+    <Text style={style}>
+      {parts.map((part, i) =>
+        /^https?:\/\//.test(part) ? (
+          <Text key={i} style={linkStyle} onPress={() => Linking.openURL(part).catch(() => {})}>
+            {part}
+          </Text>
+        ) : (
+          <Text key={i}>{part}</Text>
+        )
+      )}
+    </Text>
+  );
+}
+
 interface FeedbackEntry {
   id: string;
   name: string;
@@ -382,7 +402,7 @@ export default function FeedbackScreen() {
         renderItem={({ item }) => (
           <View style={styles.entryCard}>
             <View style={styles.entryRow}>
-              <Text style={[styles.entryIdea, { flex: 1 }]}>{item.idea}</Text>
+              <LinkedText text={item.idea} style={[styles.entryIdea, { flex: 1 }]} linkStyle={styles.entryIdeaLink} />
               {isAdmin && (
                 <Pressable onPress={() => setConfirmDeleteId(item.id)} hitSlop={8}>
                   <Text style={styles.deleteIcon}>🗑️</Text>
@@ -487,6 +507,7 @@ function makeStyles(c: ThemeColors) {
     entryCard: { backgroundColor: c.card, borderRadius: 16, borderWidth: 1, borderColor: c.line, padding: 12, marginBottom: 10 },
     entryRow: { flexDirection: 'row', alignItems: 'flex-start', gap: 8 },
     entryIdea: { fontSize: 14, color: c.forest },
+    entryIdeaLink: { color: c.skyDark, textDecorationLine: 'underline', fontWeight: '700' },
     entryMeta: { fontSize: 10, color: c.forestSoft, marginTop: 4 },
     deleteIcon: { fontSize: 16 },
     entryFooterRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8 },
