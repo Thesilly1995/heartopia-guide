@@ -20,7 +20,10 @@ Onofficiële fan-gids voor Heartopia: catalogi, kaarten, codes en badges
 ### Volledige beschrijving (max 4000 tekens)
 ```
 Heartopedia is een onofficiële, door fans gemaakte gids voor de mobiele game
-Heartopia — alles wat je nodig hebt om niks te missen, overzichtelijk op één plek.
+Heartopia — alles wat je nodig hebt om niks te missen, overzichtelijk op één
+plek. Heartopedia is niet gemaakt door, en niet verbonden aan, de officiële
+ontwikkelaars of uitgevers van Heartopia — puur een gids van een fan voor
+andere fans.
 
 🎣 CATALOGI VOOR ELKE HOBBY
 Vissen, koken, tuinieren, insecten, vogels, beeldhouwen, ocean cleanup en
@@ -64,10 +67,6 @@ advertentievrije ervaring.
 
 🌐 Volledig beschikbaar in het Nederlands, Engels, Spaans, Portugees, Frans
 en Duits.
-
-Heartopedia is niet gemaakt door, en niet verbonden aan, de officiële
-ontwikkelaars of uitgevers van Heartopia — puur een gids van een fan voor
-andere fans.
 ```
 
 ## English
@@ -81,7 +80,9 @@ Unofficial Heartopia fan guide: catalogs, live maps, codes and badges
 ### Full description (max 4000 characters)
 ```
 Heartopedia is an unofficial, fan-made guide for the mobile game Heartopia —
-everything you need to never miss a thing, organized in one place.
+everything you need to never miss a thing, organized in one place. Heartopedia
+is not made by, and not affiliated with, the official developers or
+publishers of Heartopia — just a guide made by a fan, for other fans.
 
 🎣 A CATALOG FOR EVERY HOBBY
 Fishing, cooking, gardening, insects, birds, sculpting, ocean cleanup and
@@ -123,7 +124,4 @@ progress on another device, push notifications (rainbow/meteor shower, new
 events, new codes, weekly cloud save reminder), and an ad-free experience.
 
 🌐 Fully available in Dutch, English, Spanish, Portuguese, French and German.
-
-Heartopedia is not made by, and not affiliated with, the official developers
-or publishers of Heartopia — just a guide made by a fan, for other fans.
 ```
