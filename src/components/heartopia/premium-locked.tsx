@@ -9,7 +9,7 @@ import { usePremium } from '@/hooks/use-premium';
 /** Apple's standaard EULA, van toepassing tenzij een eigen EULA is ingevuld in App Store Connect. */
 const EULA_URL = 'https://www.apple.com/legal/internet-services/itunes/dev/stdeula/';
 /** Zelfde privacybeleid als gebruikt bij de App Store/Play Store-listing. */
-const PRIVACY_POLICY_URL = 'https://claude.ai/code/artifact/f70c2a59-1ef4-441c-aab0-670257df2744';
+const PRIVACY_POLICY_URL = 'https://claude.ai/artifact/9hhViq8KFbUCdfgs4FNLbR';
 
 const STRINGS = {
   nl: {
