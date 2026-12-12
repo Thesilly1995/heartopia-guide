@@ -229,14 +229,20 @@ dat specifieke onderdeel.
   `"rain"` of `"rainbow"` (bepaalt het icoontje); `labelNl`/`labelEn`
   zijn de weergegeven teksten (`"Zonnig"`/`"Sunny"`,
   `"Regen"`/`"Rainy"`, `"Regenboog"`/`"Rainbow"`). `validUntil` is het
-  einde van het huidige 6-uursblok **in UTC**, bv. als het blok om
-  19:00 Nederlandse tijd eindigt in de zomer (UTC+2), zet je
-  `"...T17:00:00Z"`. Zodra dit tijdstip verstreken is, toont de app
-  het weer als "kan verouderd zijn" i.p.v. het gewoon te blijven
-  claimen — er is geen officiële API om dit automatisch te bepalen,
-  dus dit veld moet elke keer dat het blok wisselt (07:00, 13:00,
-  19:00, 01:00 servertijd) opnieuw gezet worden, bv. door het in een
-  chat-sessie te vragen na te kijken.
+  moment waarop dit niet meer geldt **in UTC** — zodra dit tijdstip
+  verstreken is, toont de app het weer als "kan verouderd zijn" i.p.v.
+  het gewoon te blijven claimen (er is geen officiële API om dit
+  automatisch te bepalen). **Zonnig (`"sunny"`) geldt een hele
+  speldag** (bevestigd door de gebruiker dec 2026) — zet `validUntil`
+  dan op het einde van de huidige speldag, 01:00 Nederlandse tijd de
+  volgende kalenderdag (bv. `"...T00:00:00Z"` in de winter, UTC+1).
+  **Regen, regenboog en meteorenregen gelden altijd maar één
+  6-uursblok** — zet `validUntil` dan op het einde van het huidige
+  blok, bv. als het blok om 19:00 Nederlandse tijd eindigt in de zomer
+  (UTC+2), zet je `"...T17:00:00Z"`. Dit veld moet dus elke keer dat
+  het weer zelf wisselt (niet per se elk blok, als het nog steeds
+  zonnig is) opnieuw gezet worden, bv. door het in een chat-sessie te
+  vragen na te kijken.
 - **`weekForecast`**: de weekvoorspelling uit het in-game
   weekvoorspelling-telefoontje — één entry per kalenderdag (`date` als
   `"YYYY-MM-DD"`, de lokale speldatum, geen terugkerende weekdag).
