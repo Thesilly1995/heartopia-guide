@@ -5,6 +5,7 @@ import { Modal, Platform, Pressable, ScrollView, StyleSheet, Switch, Text, TextI
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { MembershipCard } from '@/components/heartopia/membership-card';
+import { PremiumCrownIcon } from '@/components/heartopia/premium-crown-icon';
 import { ProfileCard } from '@/components/heartopia/profile-card';
 import { ZoomableImage } from '@/components/heartopia/zoomable-image';
 import { ThemeColors, useHeartopiaColors } from '@/constants/heartopia-colors';
@@ -88,10 +89,10 @@ const STRINGS = {
     inactive: 'Niet actief',
     forecastTitle: 'Weer deze week',
     comingSoon: 'Komt binnenkort ✨',
-    premiumRequired: 'Vereist Premium 👑',
+    premiumRequired: 'Vereist Premium',
     premiumTestOn: 'Test: Premium AAN',
     premiumTestOff: 'Test: Premium UIT',
-    premiumBenefits: 'Krijg voordelen ✨',
+    premiumBenefits: 'Neem Premium ✨',
     dailyResetNote: 'Daily reset 06:00',
     serverModalTitle: 'Kies je server',
     langModalTitle: 'Kies je taal',
@@ -106,10 +107,10 @@ const STRINGS = {
     inactive: 'Not active',
     forecastTitle: 'Weather this week',
     comingSoon: 'Coming soon ✨',
-    premiumRequired: 'Requires Premium 👑',
+    premiumRequired: 'Requires Premium',
     premiumTestOn: 'Test: Premium ON',
     premiumTestOff: 'Test: Premium OFF',
-    premiumBenefits: 'Get benefits ✨',
+    premiumBenefits: 'Get Premium ✨',
     dailyResetNote: 'Daily reset 06:00',
     serverModalTitle: 'Choose your server',
     langModalTitle: 'Choose your language',
@@ -124,10 +125,10 @@ const STRINGS = {
     inactive: 'No activo',
     forecastTitle: 'Clima esta semana',
     comingSoon: 'Próximamente ✨',
-    premiumRequired: 'Requiere Premium 👑',
+    premiumRequired: 'Requiere Premium',
     premiumTestOn: 'Prueba: Premium ACTIVADO',
     premiumTestOff: 'Prueba: Premium DESACTIVADO',
-    premiumBenefits: 'Obtén beneficios ✨',
+    premiumBenefits: 'Obtén Premium ✨',
     dailyResetNote: 'Reinicio diario 06:00',
     serverModalTitle: 'Elige tu servidor',
     langModalTitle: 'Elige tu idioma',
@@ -142,10 +143,10 @@ const STRINGS = {
     inactive: 'Não ativo',
     forecastTitle: 'Clima esta semana',
     comingSoon: 'Em breve ✨',
-    premiumRequired: 'Requer Premium 👑',
+    premiumRequired: 'Requer Premium',
     premiumTestOn: 'Teste: Premium ATIVADO',
     premiumTestOff: 'Teste: Premium DESATIVADO',
-    premiumBenefits: 'Obtenha benefícios ✨',
+    premiumBenefits: 'Obtenha Premium ✨',
     dailyResetNote: 'Reinício diário 06:00',
     serverModalTitle: 'Escolha seu servidor',
     langModalTitle: 'Escolha seu idioma',
@@ -160,10 +161,10 @@ const STRINGS = {
     inactive: 'Non actif',
     forecastTitle: 'Météo cette semaine',
     comingSoon: 'Bientôt disponible ✨',
-    premiumRequired: 'Nécessite Premium 👑',
+    premiumRequired: 'Nécessite Premium',
     premiumTestOn: 'Test : Premium ACTIVÉ',
     premiumTestOff: 'Test : Premium DÉSACTIVÉ',
-    premiumBenefits: 'Obtenir des avantages ✨',
+    premiumBenefits: 'Obtenir Premium ✨',
     dailyResetNote: 'Réinitialisation quotidienne 06:00',
     serverModalTitle: 'Choisissez votre serveur',
     langModalTitle: 'Choisissez votre langue',
@@ -178,10 +179,10 @@ const STRINGS = {
     inactive: 'Nicht aktiv',
     forecastTitle: 'Wetter diese Woche',
     comingSoon: 'Demnächst ✨',
-    premiumRequired: 'Erfordert Premium 👑',
+    premiumRequired: 'Erfordert Premium',
     premiumTestOn: 'Test: Premium AN',
     premiumTestOff: 'Test: Premium AUS',
-    premiumBenefits: 'Vorteile erhalten ✨',
+    premiumBenefits: 'Premium holen ✨',
     dailyResetNote: 'Tägliches Reset 06:00',
     serverModalTitle: 'Wähle deinen Server',
     langModalTitle: 'Wähle deine Sprache',
@@ -368,7 +369,14 @@ export default function HomeScreen() {
               <View style={styles.sectionHeaderRow}>
                 <View style={styles.sectionLabelRow}>
                   <Text style={[styles.sectionLabel, isPremiumSection && styles.sectionLabelPremium]}>{section.label[language]}</Text>
-                  {isPremiumSection && !premium && <Text style={styles.premiumBenefitsText}>{s.premiumBenefits}</Text>}
+                  {isPremiumSection && !premium && (
+                    <Link href="/dashboard" asChild>
+                      <Pressable style={styles.getPremiumButton} hitSlop={6}>
+                        <PremiumCrownIcon size={13} />
+                        <Text style={styles.getPremiumButtonText}>{s.premiumBenefits}</Text>
+                      </Pressable>
+                    </Link>
+                  )}
                 </View>
                 {isPremiumSection && __DEV__ && (
                   <Pressable style={styles.premiumTestPill} onPress={togglePremium} hitSlop={6}>
@@ -410,7 +418,8 @@ export default function HomeScreen() {
                   );
                 }
                 const isComingSoon = comingSoonKey === itemKey;
-                const lockedMessage = isPremiumSection && !premium ? s.premiumRequired : s.comingSoon;
+                const isPremiumLocked = isPremiumSection && !premium;
+                const lockedMessage = isPremiumLocked ? s.premiumRequired : s.comingSoon;
                 return (
                   <TouchableOpacity
                     key={itemKey}
@@ -425,9 +434,16 @@ export default function HomeScreen() {
                     <Text style={styles.cardIcon}>{item.icon}</Text>
                     <View style={styles.cardText}>
                       <Text style={styles.cardTitle}>{item.title[language]}</Text>
-                      <Text style={[styles.cardDesc, isComingSoon && styles.cardDescComingSoon]}>
-                        {isComingSoon ? lockedMessage : item.desc[language]}
-                      </Text>
+                      {isComingSoon && isPremiumLocked ? (
+                        <View style={styles.cardDescLockedRow}>
+                          <PremiumCrownIcon size={11} />
+                          <Text style={[styles.cardDesc, styles.cardDescComingSoon]}>{lockedMessage}</Text>
+                        </View>
+                      ) : (
+                        <Text style={[styles.cardDesc, isComingSoon && styles.cardDescComingSoon]}>
+                          {isComingSoon ? lockedMessage : item.desc[language]}
+                        </Text>
+                      )}
                     </View>
                   </TouchableOpacity>
                 );
@@ -571,10 +587,11 @@ function makeStyles(c: ThemeColors) {
     dailyResetNote: { color: c.forestSoft, fontSize: 10, marginTop: 4, marginLeft: 4 },
     section: { marginTop: 16, gap: 10 },
     sectionHeaderRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 2 },
-    sectionLabelRow: { flexDirection: 'row', alignItems: 'baseline', gap: 6 },
+    sectionLabelRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },
     sectionLabel: { color: c.forestSoft, fontSize: 14 },
     sectionLabelPremium: { color: c.coral, fontSize: 15, fontWeight: '800' },
-    premiumBenefitsText: { color: c.coral, fontSize: 11, fontWeight: '600' },
+    getPremiumButton: { flexDirection: 'row', alignItems: 'center', gap: 5, backgroundColor: c.coral, borderRadius: 999, paddingHorizontal: 10, paddingVertical: 4 },
+    getPremiumButtonText: { color: '#FFFFFF', fontSize: 11, fontWeight: '700' },
     premiumTestPill: { backgroundColor: c.surfaceSoft, borderWidth: 1, borderColor: c.line, borderRadius: 999, paddingHorizontal: 10, paddingVertical: 4 },
     premiumTestPillText: { fontSize: 10, fontWeight: '700', color: c.forestSoft },
     card: {
@@ -592,6 +609,7 @@ function makeStyles(c: ThemeColors) {
     cardTitle: { color: c.forest, fontSize: 16, fontWeight: '600' },
     cardDesc: { color: c.forestSoft, fontSize: 12, marginTop: 2 },
     cardDescComingSoon: { color: c.coralDark, fontWeight: '700' },
+    cardDescLockedRow: { flexDirection: 'row', alignItems: 'center', gap: 4, marginTop: 2 },
     cardRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },
     cardShortened: { flex: 1 },
     hobbyLevelBox: {

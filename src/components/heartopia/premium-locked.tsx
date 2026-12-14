@@ -6,6 +6,8 @@ import { getPremiumPackagePrices, isPurchasesConfigured, type PremiumPackagePric
 import { useLanguage } from '@/hooks/use-language';
 import { usePremium } from '@/hooks/use-premium';
 
+import { PremiumCrownIcon } from './premium-crown-icon';
+
 /** Apple's standaard EULA, van toepassing tenzij een eigen EULA is ingevuld in App Store Connect. */
 const EULA_URL = 'https://www.apple.com/legal/internet-services/itunes/dev/stdeula/';
 /** Zelfde privacybeleid als gebruikt bij de App Store/Play Store-listing. */
@@ -14,8 +16,8 @@ const PRIVACY_POLICY_URL = 'https://claude.ai/artifact/9hhViq8KFbUCdfgs4FNLbR';
 const STRINGS = {
   nl: {
     lockedTitle: 'Alleen voor Premium-leden',
-    monthlyButton: (price: string | null) => (price ? `Maandelijks — ${price}/maand 👑` : 'Maandelijks 👑'),
-    annualButton: (price: string | null) => (price ? `Jaarlijks — ${price}/jaar 👑` : 'Jaarlijks 👑'),
+    monthlyButton: (price: string | null) => (price ? `Maandelijks — ${price}/maand` : 'Maandelijks'),
+    annualButton: (price: string | null) => (price ? `Jaarlijks — ${price}/jaar` : 'Jaarlijks'),
     annualBadge: '2 maanden gratis',
     working: 'Bezig...',
     restore: 'Aankopen herstellen',
@@ -29,8 +31,8 @@ const STRINGS = {
   },
   en: {
     lockedTitle: 'Premium members only',
-    monthlyButton: (price: string | null) => (price ? `Monthly — ${price}/month 👑` : 'Monthly 👑'),
-    annualButton: (price: string | null) => (price ? `Yearly — ${price}/year 👑` : 'Yearly 👑'),
+    monthlyButton: (price: string | null) => (price ? `Monthly — ${price}/month` : 'Monthly'),
+    annualButton: (price: string | null) => (price ? `Yearly — ${price}/year` : 'Yearly'),
     annualBadge: '2 months free',
     working: 'Working...',
     restore: 'Restore purchases',
@@ -44,8 +46,8 @@ const STRINGS = {
   },
   es: {
     lockedTitle: 'Solo para miembros Premium',
-    monthlyButton: (price: string | null) => (price ? `Mensual — ${price}/mes 👑` : 'Mensual 👑'),
-    annualButton: (price: string | null) => (price ? `Anual — ${price}/año 👑` : 'Anual 👑'),
+    monthlyButton: (price: string | null) => (price ? `Mensual — ${price}/mes` : 'Mensual'),
+    annualButton: (price: string | null) => (price ? `Anual — ${price}/año` : 'Anual'),
     annualBadge: '2 meses gratis',
     working: 'Cargando...',
     restore: 'Restaurar compras',
@@ -59,8 +61,8 @@ const STRINGS = {
   },
   pt: {
     lockedTitle: 'Somente para membros Premium',
-    monthlyButton: (price: string | null) => (price ? `Mensal — ${price}/mês 👑` : 'Mensal 👑'),
-    annualButton: (price: string | null) => (price ? `Anual — ${price}/ano 👑` : 'Anual 👑'),
+    monthlyButton: (price: string | null) => (price ? `Mensal — ${price}/mês` : 'Mensal'),
+    annualButton: (price: string | null) => (price ? `Anual — ${price}/ano` : 'Anual'),
     annualBadge: '2 meses grátis',
     working: 'Processando...',
     restore: 'Restaurar compras',
@@ -74,8 +76,8 @@ const STRINGS = {
   },
   fr: {
     lockedTitle: 'Réservé aux membres Premium',
-    monthlyButton: (price: string | null) => (price ? `Mensuel — ${price}/mois 👑` : 'Mensuel 👑'),
-    annualButton: (price: string | null) => (price ? `Annuel — ${price}/an 👑` : 'Annuel 👑'),
+    monthlyButton: (price: string | null) => (price ? `Mensuel — ${price}/mois` : 'Mensuel'),
+    annualButton: (price: string | null) => (price ? `Annuel — ${price}/an` : 'Annuel'),
     annualBadge: '2 mois gratuits',
     working: 'Chargement...',
     restore: 'Restaurer les achats',
@@ -89,8 +91,8 @@ const STRINGS = {
   },
   de: {
     lockedTitle: 'Nur für Premium-Mitglieder',
-    monthlyButton: (price: string | null) => (price ? `Monatlich — ${price}/Monat 👑` : 'Monatlich 👑'),
-    annualButton: (price: string | null) => (price ? `Jährlich — ${price}/Jahr 👑` : 'Jährlich 👑'),
+    monthlyButton: (price: string | null) => (price ? `Monatlich — ${price}/Monat` : 'Monatlich'),
+    annualButton: (price: string | null) => (price ? `Jährlich — ${price}/Jahr` : 'Jährlich'),
     annualBadge: '2 Monate gratis',
     working: 'Wird bearbeitet...',
     restore: 'Käufe wiederherstellen',
@@ -126,11 +128,17 @@ export function PremiumLockedView({ text }: { text: string }) {
       {purchasesAvailable ? (
         <>
           <Pressable style={styles.upgradeButton} disabled={purchasing} onPress={() => purchasePremium('monthly')}>
-            <Text style={styles.upgradeButtonText}>{purchasing ? s.working : s.monthlyButton(prices.monthly)}</Text>
+            <View style={styles.upgradeButtonInner}>
+              <Text style={styles.upgradeButtonText}>{purchasing ? s.working : s.monthlyButton(prices.monthly)}</Text>
+              {!purchasing && <PremiumCrownIcon size={15} />}
+            </View>
           </Pressable>
           <Pressable style={styles.annualButton} disabled={purchasing} onPress={() => purchasePremium('annual')}>
             <Text style={styles.annualBadge}>{s.annualBadge}</Text>
-            <Text style={styles.upgradeButtonText}>{purchasing ? s.working : s.annualButton(prices.annual)}</Text>
+            <View style={styles.upgradeButtonInner}>
+              <Text style={styles.upgradeButtonText}>{purchasing ? s.working : s.annualButton(prices.annual)}</Text>
+              {!purchasing && <PremiumCrownIcon size={15} />}
+            </View>
           </Pressable>
           <Pressable onPress={restorePurchases} disabled={purchasing} hitSlop={6}>
             <Text style={styles.restoreLink}>{s.restore}</Text>
@@ -171,6 +179,7 @@ function makeStyles(c: ThemeColors) {
     upgradeButton: { backgroundColor: c.coral, borderRadius: 999, paddingHorizontal: 20, paddingVertical: 12, marginTop: 8, alignItems: 'center' },
     annualButton: { backgroundColor: c.coralDark, borderRadius: 999, paddingHorizontal: 20, paddingVertical: 12, marginTop: 8, alignItems: 'center' },
     annualBadge: { color: '#FFFFFF', fontSize: 10, fontWeight: '800', opacity: 0.85, marginBottom: 2 },
+    upgradeButtonInner: { flexDirection: 'row', alignItems: 'center', gap: 6 },
     upgradeButtonText: { color: '#FFFFFF', fontSize: 14, fontWeight: '700' },
     restoreLink: { fontSize: 12, color: c.skyDark, textDecorationLine: 'underline', marginTop: 2 },
     legalLinksRow: { flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: 6 },

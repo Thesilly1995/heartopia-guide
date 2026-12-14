@@ -3,6 +3,7 @@ import { useMemo } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { PremiumCrownIcon } from '@/components/heartopia/premium-crown-icon';
 import { PremiumLockedView } from '@/components/heartopia/premium-locked';
 import { ScreenHeader } from '@/components/heartopia/screen-header';
 import { COLORS, ThemeColors, useHeartopiaColors } from '@/constants/heartopia-colors';
@@ -19,7 +20,7 @@ const STRINGS = {
     starsLabel: (n: number, max: number) => `⭐ ${n} / ${max} sterren`,
     lockedText:
       'Het voortgangsdashboard laat in één oogopslag zien hoeveel mastery je hebt behaald in elke catalogus (Vissen, Koken, Tuinieren, Insecten, Vogels, Beeldhouwen, Ocean Cleanup).',
-    activeBadge: '👑 Premium actief',
+    activeBadge: 'Premium actief',
     disablePremium: 'Test-premium uitzetten',
   },
   en: {
@@ -30,7 +31,7 @@ const STRINGS = {
     starsLabel: (n: number, max: number) => `⭐ ${n} / ${max} stars`,
     lockedText:
       'The progress dashboard shows at a glance how much mastery you have achieved in every catalog (Fishing, Cooking, Gardening, Insects, Birds, Sculpting, Ocean Cleanup).',
-    activeBadge: '👑 Premium active',
+    activeBadge: 'Premium active',
     disablePremium: 'Turn off test premium',
   },
   es: {
@@ -41,7 +42,7 @@ const STRINGS = {
     starsLabel: (n: number, max: number) => `⭐ ${n} / ${max} estrellas`,
     lockedText:
       'El panel de progreso muestra de un vistazo cuánto mastery has conseguido en cada catálogo (Pesca, Cocina, Jardinería, Insectos, Aves, Escultura, Ocean Cleanup).',
-    activeBadge: '👑 Premium activo',
+    activeBadge: 'Premium activo',
     disablePremium: 'Desactivar premium de prueba',
   },
   pt: {
@@ -52,7 +53,7 @@ const STRINGS = {
     starsLabel: (n: number, max: number) => `⭐ ${n} / ${max} estrelas`,
     lockedText:
       'O painel de progresso mostra rapidamente quanto mastery você alcançou em cada catálogo (Pesca, Culinária, Jardinagem, Insetos, Pássaros, Escultura, Ocean Cleanup).',
-    activeBadge: '👑 Premium ativo',
+    activeBadge: 'Premium ativo',
     disablePremium: 'Desativar premium de teste',
   },
   fr: {
@@ -63,7 +64,7 @@ const STRINGS = {
     starsLabel: (n: number, max: number) => `⭐ ${n} / ${max} étoiles`,
     lockedText:
       "Le tableau de progression montre en un coup d'œil combien de mastery tu as obtenu dans chaque catalogue (Pêche, Cuisine, Jardinage, Insectes, Oiseaux, Sculpture, Ocean Cleanup).",
-    activeBadge: '👑 Premium actif',
+    activeBadge: 'Premium actif',
     disablePremium: 'Désactiver le premium test',
   },
   de: {
@@ -74,7 +75,7 @@ const STRINGS = {
     starsLabel: (n: number, max: number) => `⭐ ${n} / ${max} Sterne`,
     lockedText:
       'Das Fortschritts-Dashboard zeigt dir auf einen Blick, wie viel Mastery du in jedem Katalog erreicht hast (Angeln, Kochen, Gärtnern, Insekten, Vögel, Bildhauerei, Ocean Cleanup).',
-    activeBadge: '👑 Premium aktiv',
+    activeBadge: 'Premium aktiv',
     disablePremium: 'Test-Premium deaktivieren',
   },
 } as const;
@@ -125,7 +126,10 @@ function UnlockedDashboard({
   return (
     <ScrollView contentContainerStyle={styles.content}>
       <View style={styles.activeBadgeRow}>
-        <Text style={styles.activeBadge}>{s.activeBadge}</Text>
+        <View style={styles.activeBadgeInner}>
+          <PremiumCrownIcon size={14} />
+          <Text style={styles.activeBadge}>{s.activeBadge}</Text>
+        </View>
         {__DEV__ && (
           <Pressable onPress={onDisablePremium} hitSlop={6}>
             <Text style={styles.disablePremiumLink}>{s.disablePremium}</Text>
@@ -182,6 +186,7 @@ function makeStyles(c: ThemeColors) {
     upgradeButtonText: { color: '#FFFFFF', fontSize: 14, fontWeight: '700' },
     testNote: { fontSize: 11, color: c.forestSoft, textAlign: 'center', marginTop: 4 },
     activeBadgeRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
+    activeBadgeInner: { flexDirection: 'row', alignItems: 'center', gap: 6 },
     activeBadge: { fontSize: 12, fontWeight: '700', color: c.forest },
     disablePremiumLink: { fontSize: 11, color: c.coralDark, textDecorationLine: 'underline' },
     totalCard: {
