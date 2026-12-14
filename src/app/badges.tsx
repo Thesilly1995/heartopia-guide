@@ -4,6 +4,7 @@ import { FlatList, Pressable, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { DisclaimerBox } from '@/components/heartopia/disclaimer-box';
+import { PremiumCrownIcon } from '@/components/heartopia/premium-crown-icon';
 import { ScreenHeader } from '@/components/heartopia/screen-header';
 import { SeoHead } from '@/components/heartopia/seo-head';
 import { ThemeColors, useHeartopiaColors } from '@/constants/heartopia-colors';
@@ -137,7 +138,10 @@ export default function BadgesScreen() {
                   (premium ? (
                     <Text style={styles.howTo}>{badge.howTo}</Text>
                   ) : (
-                    <Text style={styles.howToLocked}>👑 {s.premiumOnly}</Text>
+                    <View style={styles.howToLockedRow}>
+                      <PremiumCrownIcon size={11} />
+                      <Text style={styles.howToLocked}>{s.premiumOnly}</Text>
+                    </View>
                   ))}
               </View>
             </Pressable>
@@ -170,7 +174,8 @@ function makeStyles(c: ThemeColors) {
     name: { fontSize: 14, fontWeight: '700', color: c.forest },
     nameEarned: { textDecorationLine: 'line-through' },
     howTo: { fontSize: 12, color: c.forestSoft, lineHeight: 16, marginTop: 2 },
-    howToLocked: { fontSize: 11, fontWeight: '700', color: c.forestSoft, marginTop: 2 },
+    howToLockedRow: { flexDirection: 'row', alignItems: 'center', gap: 4, marginTop: 2 },
+    howToLocked: { fontSize: 11, fontWeight: '700', color: c.forestSoft },
     dividerRow: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingTop: 10, marginBottom: -2 },
     dividerLine: { flex: 1, height: 1, backgroundColor: c.line },
     dividerText: { fontSize: 12, fontWeight: '700', color: c.forestSoft },

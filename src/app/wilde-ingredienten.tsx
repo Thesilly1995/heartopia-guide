@@ -4,6 +4,7 @@ import { FlatList, Pressable, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { ImageCarousel } from '@/components/heartopia/image-carousel';
+import { PremiumCrownIcon } from '@/components/heartopia/premium-crown-icon';
 import { ScreenHeader } from '@/components/heartopia/screen-header';
 import { SeoHead } from '@/components/heartopia/seo-head';
 import { ThemeColors, useHeartopiaColors } from '@/constants/heartopia-colors';
@@ -15,12 +16,12 @@ import { useLanguage } from '@/hooks/use-language';
 import { usePremium } from '@/hooks/use-premium';
 
 const STRINGS = {
-  nl: { title: 'Wilde Ingrediënten', subtitle: 'Fruit, paddenstoelen & materialen om te rapen', fruit: 'Fruit', mushrooms: 'Paddenstoelen', materials: 'Materialen', energy: 'Energie', locations: '📍 Paddenstoelen-locaties', locationsLocked: 'Alleen voor Premium-leden 👑' },
-  en: { title: 'Wild Ingredients', subtitle: 'Fruit, mushrooms & materials to forage', fruit: 'Fruit', mushrooms: 'Mushrooms', materials: 'Materials', energy: 'Energy', locations: '📍 Mushroom locations', locationsLocked: 'Premium members only 👑' },
-  es: { title: 'Ingredientes Silvestres', subtitle: 'Fruta, hongos y materiales para recolectar', fruit: 'Fruta', mushrooms: 'Hongos', materials: 'Materiales', energy: 'Energía', locations: '📍 Ubicaciones de hongos', locationsLocked: 'Solo para miembros Premium 👑' },
-  pt: { title: 'Ingredientes Selvagens', subtitle: 'Frutas, cogumelos e materiais para coletar', fruit: 'Frutas', mushrooms: 'Cogumelos', materials: 'Materiais', energy: 'Energia', locations: '📍 Localizações de cogumelos', locationsLocked: 'Somente para membros Premium 👑' },
-  fr: { title: 'Ingrédients Sauvages', subtitle: 'Fruits, champignons et matériaux à récolter', fruit: 'Fruits', mushrooms: 'Champignons', materials: 'Matériaux', energy: 'Énergie', locations: '📍 Emplacements des champignons', locationsLocked: 'Réservé aux membres Premium 👑' },
-  de: { title: 'Wilde Zutaten', subtitle: 'Früchte, Pilze & Materialien zum Sammeln', fruit: 'Früchte', mushrooms: 'Pilze', materials: 'Materialien', energy: 'Energie', locations: '📍 Pilz-Standorte', locationsLocked: 'Nur für Premium-Mitglieder 👑' },
+  nl: { title: 'Wilde Ingrediënten', subtitle: 'Fruit, paddenstoelen & materialen om te rapen', fruit: 'Fruit', mushrooms: 'Paddenstoelen', materials: 'Materialen', energy: 'Energie', locations: '📍 Paddenstoelen-locaties', locationsLocked: 'Alleen voor Premium-leden' },
+  en: { title: 'Wild Ingredients', subtitle: 'Fruit, mushrooms & materials to forage', fruit: 'Fruit', mushrooms: 'Mushrooms', materials: 'Materials', energy: 'Energy', locations: '📍 Mushroom locations', locationsLocked: 'Premium members only' },
+  es: { title: 'Ingredientes Silvestres', subtitle: 'Fruta, hongos y materiales para recolectar', fruit: 'Fruta', mushrooms: 'Hongos', materials: 'Materiales', energy: 'Energía', locations: '📍 Ubicaciones de hongos', locationsLocked: 'Solo para miembros Premium' },
+  pt: { title: 'Ingredientes Selvagens', subtitle: 'Frutas, cogumelos e materiais para coletar', fruit: 'Frutas', mushrooms: 'Cogumelos', materials: 'Materiais', energy: 'Energia', locations: '📍 Localizações de cogumelos', locationsLocked: 'Somente para membros Premium' },
+  fr: { title: 'Ingrédients Sauvages', subtitle: 'Fruits, champignons et matériaux à récolter', fruit: 'Fruits', mushrooms: 'Champignons', materials: 'Matériaux', energy: 'Énergie', locations: '📍 Emplacements des champignons', locationsLocked: 'Réservé aux membres Premium' },
+  de: { title: 'Wilde Zutaten', subtitle: 'Früchte, Pilze & Materialien zum Sammeln', fruit: 'Früchte', mushrooms: 'Pilze', materials: 'Materialien', energy: 'Energie', locations: '📍 Pilz-Standorte', locationsLocked: 'Nur für Premium-Mitglieder' },
 } as const;
 
 export default function WildeIngredientenScreen() {
@@ -66,7 +67,12 @@ export default function WildeIngredientenScreen() {
                 onPress={() => (premium ? setLocationsOpen((v) => !v) : router.push('/dashboard' as never))}>
                 <View style={styles.locationsTitleCol}>
                   <Text style={styles.locationsTitle}>{s.locations}</Text>
-                  {!premium && <Text style={styles.locationsLockedText}>{s.locationsLocked}</Text>}
+                  {!premium && (
+                    <View style={styles.locationsLockedRow}>
+                      <PremiumCrownIcon size={11} />
+                      <Text style={styles.locationsLockedText}>{s.locationsLocked}</Text>
+                    </View>
+                  )}
                 </View>
                 <Text style={styles.chevron}>{premium ? (locationsOpen ? '⌄' : '›') : '🔒'}</Text>
               </Pressable>
@@ -117,6 +123,7 @@ function makeStyles(c: ThemeColors) {
     locationsHeader: { flexDirection: 'row', alignItems: 'center', gap: 8, padding: 14 },
     locationsTitleCol: { flex: 1, gap: 2 },
     locationsTitle: { fontSize: 14, fontWeight: '700', color: c.forest },
+    locationsLockedRow: { flexDirection: 'row', alignItems: 'center', gap: 4 },
     locationsLockedText: { fontSize: 11, fontWeight: '700', color: c.forestSoft },
     chevron: { fontSize: 16, color: c.forestSoft, width: 18, textAlign: 'center' },
     locationsBody: { paddingHorizontal: 14, paddingBottom: 14 },
