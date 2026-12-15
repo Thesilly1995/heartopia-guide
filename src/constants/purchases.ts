@@ -111,3 +111,29 @@ export async function restorePurchases(): Promise<{ error: string | null; active
     return { error: String((err as Error)?.message ?? err), active: false };
   }
 }
+
+/**
+ * Koppelt het RevenueCat-klant-ID aan het Heartopedia-account-ID (Supabase
+ * user id), i.p.v. een willekeurig anoniem per-installatie ID. Zo kan een
+ * aankoop later opgezocht/handmatig toegekend worden via hetzelfde ID als
+ * Cloud Save, ook als "Aankopen herstellen" niet werkt (bv. na migratie naar
+ * een nieuw app-package, waar Play Billing-aankopen niet overgaan).
+ */
+export async function logInPurchases(userId: string): Promise<void> {
+  if (!isPurchasesConfigured) return;
+  try {
+    await Purchases.logIn(userId);
+  } catch {
+    // Inloggen bij RevenueCat mislukt (bv. geen netwerk) — lokale sessie blijft ongemoeid.
+  }
+}
+
+/** Zet het RevenueCat-klant-ID terug naar anoniem, bv. bij uitloggen uit Cloud Save. */
+export async function logOutPurchasesIfNeeded(): Promise<void> {
+  if (!isPurchasesConfigured) return;
+  try {
+    await Purchases.logOut();
+  } catch {
+    // Was al anoniem of geen netwerk — negeren.
+  }
+}

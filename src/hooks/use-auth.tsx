@@ -1,6 +1,7 @@
 import type { Session } from '@supabase/supabase-js';
-import { createContext, type ReactNode, useContext, useEffect, useState } from 'react';
+import { createContext, type ReactNode, useContext, useEffect, useRef, useState } from 'react';
 
+import { logInPurchases, logOutPurchasesIfNeeded } from '@/constants/purchases';
 import { isSupabaseConfigured, supabase } from '@/constants/supabase';
 
 interface AuthContextValue {
@@ -54,6 +55,21 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
     return () => subscription.subscription.unsubscribe();
   }, []);
+
+  // Koppelt het RevenueCat-klant-ID aan het account-ID zodra je ingelogd bent,
+  // en zet 'm terug naar anoniem bij uitloggen — zie purchases.ts voor waarom.
+  const revenueCatIdentityRef = useRef<string | null>(null);
+  useEffect(() => {
+    if (loading) return;
+    const userId = session?.user?.id ?? null;
+    if (userId === revenueCatIdentityRef.current) return;
+    if (userId) {
+      logInPurchases(userId);
+    } else if (revenueCatIdentityRef.current) {
+      logOutPurchasesIfNeeded();
+    }
+    revenueCatIdentityRef.current = userId;
+  }, [session, loading]);
 
   const signUp = async (email: string, password: string) => {
     const { error } = await supabase.auth.signUp({ email, password });
