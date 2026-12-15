@@ -42,3 +42,11 @@ export async function purchasePremium(_plan: PremiumPlan): Promise<{ error: stri
 export async function restorePurchases(): Promise<{ error: string | null; active: boolean }> {
   return { error: 'not_configured', active: false };
 }
+
+export async function logInPurchases(_userId: string): Promise<void> {
+  // Geen actie op web.
+}
+
+export async function logOutPurchasesIfNeeded(): Promise<void> {
+  // Geen actie op web.
+}
