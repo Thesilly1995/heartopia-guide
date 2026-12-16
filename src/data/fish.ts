@@ -236,6 +236,16 @@ const FISH_IMAGES: Record<string, ImageSourcePropType> = {
   'Golden King Crab': require('@/assets/images/fish/golden-king-crab.png'),
   Goldfish: require('@/assets/images/fish/goldfish.png'),
   'Wels Catfish': require('@/assets/images/fish/wels-catfish.png'),
+  'Northern Pike': require('@/assets/images/fish/northern-pike.png'),
+  Nursehound: require('@/assets/images/fish/nursehound.png'),
+  'Ocean Sunfish': require('@/assets/images/fish/ocean-sunfish.png'),
+  Pufferfish: require('@/assets/images/fish/pufferfish.png'),
+  Pumpkinseed: require('@/assets/images/fish/pumpkinseed.png'),
+  'Shortfin Mako Shark': require('@/assets/images/fish/shortfin-mako-shark.png'),
+  'Smooth Hammerhead': require('@/assets/images/fish/smooth-hammerhead.png'),
+  Swordfish: require('@/assets/images/fish/swordfish.png'),
+  'Three-Spined Stickleback': require('@/assets/images/fish/three-spined-stickleback.png'),
+  Trout: require('@/assets/images/fish/trout.png'),
 };
 
 export function useFish(): FishItem[] {
