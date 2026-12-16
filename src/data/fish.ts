@@ -1,5 +1,7 @@
-import type { ColorKey } from '@/constants/heartopia-colors';
 import { useMemo } from 'react';
+import type { ImageSourcePropType } from 'react-native';
+
+import type { ColorKey } from '@/constants/heartopia-colors';
 
 import { EventGroup } from '@/components/heartopia/event-groups-list';
 import { useLanguage } from '@/hooks/use-language';
@@ -18,6 +20,8 @@ export interface FishItem {
   weather: string;
   xp: number;
   emoji: string;
+  /** Eigen illustratie i.p.v. het emoji-icoon, zie FISH_IMAGES hieronder — nog niet voor elke vis aanwezig. */
+  image?: ImageSourcePropType;
   /** Verkoopprijs op 1★ t/m 5★ (goud) — null als nog niet bevestigd. Bron: heartopia.life/database/fish-prices. */
   sellPriceByStar: (number | null)[] | null;
 }
@@ -147,11 +151,31 @@ const FISH_RAW: FishRaw[] = [
   { nameNl: "Blauw-gele Lipvis", nameEn: "Blue-and-Yellow Wrasse", nameEs: "Lennardi Wrasse", namePt: "Lennardi Wrasse", nameFr: "Poisson-lèvre bleu et jaune", nameDe: "Blau-gelber Lippfisch", rarityNl: "Legendarisch", rarityEn: "Legendary", spotNl: "Oostzee", spotEn: "East Sea", watertypeNl: "Zee", watertypeEn: "Sea", timeNl: "Ochtend / Overdag / Avond", timeEn: "Dawn / Day / Dusk", weatherNl: "Regenboog", weatherEn: "Rainbow", level: 14, rarityColorKey: "yellow", xp: 75, emoji: "🐟", sellPriceByStar: [610,915,1220,2440,4880] },
 ];
 
+/**
+ * Eigen illustraties (AI-gegenereerd door de gebruiker via Gemini, puur uit
+ * tekst — geen bestaande afbeelding als input, dus auteursrechtelijk veilig),
+ * transparante achtergrond. Proces: zie docs/SESSION_LOG.md ("Vissen-artwork
+ * — crop/transparantie-pipeline") voor hoe nieuwe exemplaren verwerkt worden.
+ * Nog niet elke vis heeft er een — ontbrekende vallen terug op het emoji-icoon.
+ */
+const FISH_IMAGES: Record<string, ImageSourcePropType> = {
+  Angelfish: require('@/assets/images/fish/angelfish.png'),
+  'Pink Betta': require('@/assets/images/fish/pink-betta.png'),
+  'Green Sea Turtle': require('@/assets/images/fish/green-sea-turtle.png'),
+  'Mahi Mahi': require('@/assets/images/fish/mahi-mahi.png'),
+  'Moon Jelly': require('@/assets/images/fish/moon-jelly.png'),
+  Lionfish: require('@/assets/images/fish/lionfish.png'),
+  'White-Faced Surgeonfish': require('@/assets/images/fish/white-faced-surgeonfish.png'),
+  'Azure Demoiselle': require('@/assets/images/fish/azure-demoiselle.png'),
+  'Blue-and-Yellow Wrasse': require('@/assets/images/fish/blue-and-yellow-wrasse.png'),
+};
+
 export function useFish(): FishItem[] {
   const { language } = useLanguage();
   return useMemo(
     () =>
       FISH_RAW.map((r) => ({
+    image: FISH_IMAGES[r.nameEn],
     name: language === 'es' ? r.nameEs : language === 'pt' ? r.namePt : language === 'fr' ? r.nameFr : language === 'de' ? r.nameDe : language === 'en' ? r.nameEn : r.nameNl,
     rarity: r.rarityEn,
     spot: r.spotEn,
