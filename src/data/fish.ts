@@ -168,6 +168,15 @@ const FISH_IMAGES: Record<string, ImageSourcePropType> = {
   'White-Faced Surgeonfish': require('@/assets/images/fish/white-faced-surgeonfish.png'),
   'Azure Demoiselle': require('@/assets/images/fish/azure-demoiselle.png'),
   'Blue-and-Yellow Wrasse': require('@/assets/images/fish/blue-and-yellow-wrasse.png'),
+  Barbel: require('@/assets/images/fish/barbel.png'),
+  Beltfish: require('@/assets/images/fish/beltfish.png'),
+  'Common Bleak': require('@/assets/images/fish/common-bleak.png'),
+  'Common Chub': require('@/assets/images/fish/common-chub.png'),
+  'Common Prawn': require('@/assets/images/fish/common-prawn.png'),
+  'Common Whitefish': require('@/assets/images/fish/common-whitefish.png'),
+  'Crucian Carp': require('@/assets/images/fish/crucian-carp.png'),
+  'European Perch': require('@/assets/images/fish/european-perch.png'),
+  'European Smelt': require('@/assets/images/fish/european-smelt.png'),
 };
 
 export function useFish(): FishItem[] {
