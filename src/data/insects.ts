@@ -1,7 +1,8 @@
-import type { ColorKey } from '@/constants/heartopia-colors';
 import { useMemo } from 'react';
+import type { ImageSourcePropType } from 'react-native';
 
 import { EventGroup } from '@/components/heartopia/event-groups-list';
+import type { ColorKey } from '@/constants/heartopia-colors';
 import { useLanguage } from '@/hooks/use-language';
 import { buildSightingEventGroups } from '@/lib/event-groups';
 import { useRemoteContent } from '@/lib/remote-content';
@@ -18,9 +19,91 @@ export interface InsectItem {
   weather: string;
   xp: number;
   emoji: string;
+  /** Eigen illustratie i.p.v. het emoji-icoon, zie INSECT_IMAGES hieronder — nog niet voor elk insect aanwezig. */
+  image?: ImageSourcePropType;
   /** Verkoopprijs op 1★ t/m 5★ (goud) — null als nog niet bevestigd. Bron: community-tracker "Heartopia Price List" (AthenaMM e.a.). */
   sellPriceByStar: number[] | null;
 }
+
+/** Zie docs/SESSION_LOG.md ("Vissen-artwork") voor de crop/transparantie-pipeline — zelfde aanpak hier. */
+const INSECT_IMAGES: Record<string, ImageSourcePropType> = {
+  Apollo: require('@/assets/images/insects/apollo.png'),
+  'Asparagus Beetle': require('@/assets/images/insects/asparagus-beetle.png'),
+  'Cabbage White': require('@/assets/images/insects/cabbage-white.png'),
+  'Common Brimstone': require('@/assets/images/insects/common-brimstone.png'),
+  'European Firebug': require('@/assets/images/insects/european-firebug.png'),
+  'Gold Grasshoppers': require('@/assets/images/insects/gold-grasshoppers.png'),
+  'Large Red Damselfly': require('@/assets/images/insects/large-red-damselfly.png'),
+  'Old World Swallowtail': require('@/assets/images/insects/old-world-swallowtail.png'),
+  'Orange-Tip': require('@/assets/images/insects/orange-tip.png'),
+  'Postman Butterfly': require('@/assets/images/insects/postman-butterfly.png'),
+  "Sulkowsky's Morpho": require('@/assets/images/insects/sulkowskys-morpho.png'),
+  'Amethyst Flower Beetle': require('@/assets/images/insects/amethyst-flower-beetle.png'),
+  Bumblebee: require('@/assets/images/insects/bumblebee.png'),
+  'Common Blue Butterfly': require('@/assets/images/insects/common-blue-butterfly.png'),
+  'Four-Spotted Skimmer': require('@/assets/images/insects/four-spotted-skimmer.png'),
+  'Green Tiger Beetle': require('@/assets/images/insects/green-tiger-beetle.png'),
+  'Seven-Spotted Ladybug': require('@/assets/images/insects/seven-spotted-ladybug.png'),
+  'Siberian Grasshopper': require('@/assets/images/insects/siberian-grasshopper.png'),
+  'Wasp Beetle': require('@/assets/images/insects/wasp-beetle.png'),
+  Ant: require('@/assets/images/insects/ant.png'),
+  'Fire-Colored Beetle': require('@/assets/images/insects/fire-colored-beetle.png'),
+  Katydid: require('@/assets/images/insects/katydid.png'),
+  'Mini Moon Moth': require('@/assets/images/insects/mini-moon-moth.png'),
+  'Pink Katydid': require('@/assets/images/insects/pink-katydid.png'),
+  'Purple Emperor': require('@/assets/images/insects/purple-emperor.png'),
+  "Rajah Brooke's Birdwing": require('@/assets/images/insects/rajah-brookes-birdwing.png'),
+  'Waroona Cuckoo Bee': require('@/assets/images/insects/waroona-cuckoo-bee.png'),
+  'Beautiful Leopard': require('@/assets/images/insects/beautiful-leopard.png'),
+  Cicada: require('@/assets/images/insects/cicada.png'),
+  'Common Whitetail': require('@/assets/images/insects/common-whitetail.png'),
+  'Four-Spotted Ladybug': require('@/assets/images/insects/four-spotted-ladybug.png'),
+  'Large Banded Grasshopper': require('@/assets/images/insects/large-banded-grasshopper.png'),
+  'Mediterranean Mantis': require('@/assets/images/insects/mediterranean-mantis.png'),
+  'Alpine Longhorn Beetle': require('@/assets/images/insects/alpine-longhorn-beetle.png'),
+  'Asian Lady Beetle': require('@/assets/images/insects/asian-lady-beetle.png'),
+  'Giant Asian Mantis': require('@/assets/images/insects/giant-asian-mantis.png'),
+  'Mourning Cloak': require('@/assets/images/insects/mourning-cloak.png'),
+  'Peacock Butterfly': require('@/assets/images/insects/peacock-butterfly.png'),
+  'Splay-Footed Carpenter': require('@/assets/images/insects/splay-footed-carpenter.png'),
+  'White Witch': require('@/assets/images/insects/white-witch.png'),
+  'Beautiful Demoiselle': require('@/assets/images/insects/beautiful-demoiselle.png'),
+  'Blue Shieldbug': require('@/assets/images/insects/blue-shieldbug.png'),
+  'Green Birdwing': require('@/assets/images/insects/green-birdwing.png'),
+  'Silver Jewel Scarab': require('@/assets/images/insects/silver-jewel-scarab.png'),
+  'Stag Beetle': require('@/assets/images/insects/stag-beetle.png'),
+  'Blue Morpho': require('@/assets/images/insects/blue-morpho.png'),
+  'Chestnut Tiger': require('@/assets/images/insects/chestnut-tiger.png'),
+  'Crimson Marsh Glider': require('@/assets/images/insects/crimson-marsh-glider.png'),
+  'Elegant Flower Beetle': require('@/assets/images/insects/elegant-flower-beetle.png'),
+  'Golden Jewel Scarab': require('@/assets/images/insects/golden-jewel-scarab.png'),
+  'Minotaur Beetle': require('@/assets/images/insects/minotaur-beetle.png'),
+  'Comet Moth': require('@/assets/images/insects/comet-moth.png'),
+  'Horned Beetle': require('@/assets/images/insects/horned-beetle.png'),
+  'Picasso Bug': require('@/assets/images/insects/picasso-bug.png'),
+  'Spanish Moon Moth': require('@/assets/images/insects/spanish-moon-moth.png'),
+  'Cerulean Carpenter': require('@/assets/images/insects/cerulean-carpenter.png'),
+  'Conehead Mantis': require('@/assets/images/insects/conehead-mantis.png'),
+  'Golden Stag Beetle': require('@/assets/images/insects/golden-stag-beetle.png'),
+  'Mother of Pearl': require('@/assets/images/insects/mother-of-pearl.png'),
+  'Rainbow Stag Beetle': require('@/assets/images/insects/rainbow-stag-beetle.png'),
+  'Bagworm Moth': require('@/assets/images/insects/bagworm-moth.png'),
+  'Hercules Beetle': require('@/assets/images/insects/hercules-beetle.png'),
+  'Morpho Helena': require('@/assets/images/insects/morpho-helena.png'),
+  'Sunset Morpho': require('@/assets/images/insects/sunset-morpho.png'),
+  'Atlas Beetle': require('@/assets/images/insects/atlas-beetle.png'),
+  'Greater Asian Lady Beetle': require('@/assets/images/insects/greater-asian-lady-beetle.png'),
+  'Orchid Mantis': require('@/assets/images/insects/orchid-mantis.png'),
+  "Queen Alexandra's Birdwing": require('@/assets/images/insects/queen-alexandras-birdwing.png'),
+  'Flame Skimmer': require('@/assets/images/insects/flame-skimmer.png'),
+  'Goliath Beetle': require('@/assets/images/insects/goliath-beetle.png'),
+  'Purple Spotted Swallowtail': require('@/assets/images/insects/purple-spotted-swallowtail.png'),
+  'Red Milkweed Locust': require('@/assets/images/insects/red-milkweed-locust.png'),
+  'Green Metalwing': require('@/assets/images/insects/green-metalwing.png'),
+  'Scarce Morpho': require('@/assets/images/insects/scarce-morpho.png'),
+  'Glasswing Butterfly': require('@/assets/images/insects/glasswing-butterfly.png'),
+  'Green Snail': require('@/assets/images/insects/green-snail.png'),
+};
 
 interface InsectRaw {
   nameNl: string;
@@ -131,6 +214,7 @@ export function useInsects(): InsectItem[] {
   return useMemo(
     () =>
       INSECTS_RAW.map((r) => ({
+    image: INSECT_IMAGES[r.nameEn],
     name: language === 'es' ? r.nameEs : language === 'pt' ? r.namePt : language === 'fr' ? r.nameFr : language === 'de' ? r.nameDe : language === 'en' ? r.nameEn : r.nameNl,
     rarity: r.rarityEn,
     spot: r.spotEn,
