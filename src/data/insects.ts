@@ -1,7 +1,8 @@
-import type { ColorKey } from '@/constants/heartopia-colors';
 import { useMemo } from 'react';
+import type { ImageSourcePropType } from 'react-native';
 
 import { EventGroup } from '@/components/heartopia/event-groups-list';
+import type { ColorKey } from '@/constants/heartopia-colors';
 import { useLanguage } from '@/hooks/use-language';
 import { buildSightingEventGroups } from '@/lib/event-groups';
 import { useRemoteContent } from '@/lib/remote-content';
@@ -18,9 +19,24 @@ export interface InsectItem {
   weather: string;
   xp: number;
   emoji: string;
+  /** Eigen illustratie i.p.v. het emoji-icoon, zie INSECT_IMAGES hieronder — nog niet voor elk insect aanwezig. */
+  image?: ImageSourcePropType;
   /** Verkoopprijs op 1★ t/m 5★ (goud) — null als nog niet bevestigd. Bron: community-tracker "Heartopia Price List" (AthenaMM e.a.). */
   sellPriceByStar: number[] | null;
 }
+
+/** Zie docs/SESSION_LOG.md ("Vissen-artwork") voor de crop/transparantie-pipeline — zelfde aanpak hier. */
+const INSECT_IMAGES: Record<string, ImageSourcePropType> = {
+  Apollo: require('@/assets/images/insects/apollo.png'),
+  'Asparagus Beetle': require('@/assets/images/insects/asparagus-beetle.png'),
+  'Cabbage White': require('@/assets/images/insects/cabbage-white.png'),
+  'Common Brimstone': require('@/assets/images/insects/common-brimstone.png'),
+  'European Firebug': require('@/assets/images/insects/european-firebug.png'),
+  'Gold Grasshoppers': require('@/assets/images/insects/gold-grasshoppers.png'),
+  'Large Red Damselfly': require('@/assets/images/insects/large-red-damselfly.png'),
+  'Old World Swallowtail': require('@/assets/images/insects/old-world-swallowtail.png'),
+  'Orange-Tip': require('@/assets/images/insects/orange-tip.png'),
+};
 
 interface InsectRaw {
   nameNl: string;
@@ -131,6 +147,7 @@ export function useInsects(): InsectItem[] {
   return useMemo(
     () =>
       INSECTS_RAW.map((r) => ({
+    image: INSECT_IMAGES[r.nameEn],
     name: language === 'es' ? r.nameEs : language === 'pt' ? r.namePt : language === 'fr' ? r.nameFr : language === 'de' ? r.nameDe : language === 'en' ? r.nameEn : r.nameNl,
     rarity: r.rarityEn,
     spot: r.spotEn,
