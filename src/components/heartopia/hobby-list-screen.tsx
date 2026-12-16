@@ -2,7 +2,8 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { LinearGradient } from 'expo-linear-gradient';
 import { router } from 'expo-router';
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { FlatList, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { FlatList, Image, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import type { ImageSourcePropType } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { EventGroup, EventGroupsList } from '@/components/heartopia/event-groups-list';
@@ -26,6 +27,8 @@ export interface HobbyItem {
   time?: string;
   weather?: string;
   tool?: string;
+  /** Eigen illustratie i.p.v. het emoji-icoon — alleen voor items waar die (al) voor bestaat. */
+  image?: ImageSourcePropType;
   ingredients?: string[];
   growTime?: string;
   seedPrice?: number;
@@ -657,7 +660,11 @@ export function HobbyListScreen({
             <View style={[styles.card, (weatherMatch || timeMatch) && styles.cardHighlighted]}>
               <Pressable style={styles.cardHeader} onPress={() => setOpenName(isOpen ? null : item.name)}>
                 <View style={styles.emojiBadge}>
-                  <Text style={styles.emoji}>{item.emoji}</Text>
+                  {item.image ? (
+                    <Image source={item.image} style={styles.emojiImage} resizeMode="contain" />
+                  ) : (
+                    <Text style={styles.emoji}>{item.emoji}</Text>
+                  )}
                 </View>
                 <View style={styles.cardText}>
                   <Text style={styles.cardTitle} numberOfLines={1}>
@@ -813,6 +820,7 @@ function makeStyles(c: ThemeColors) {
     cardHeader: { flexDirection: 'row', alignItems: 'center', gap: 12, padding: 14 },
     emojiBadge: { width: 44, height: 44, borderRadius: 22, backgroundColor: c.iconBg, alignItems: 'center', justifyContent: 'center' },
     emoji: { fontSize: 20 },
+    emojiImage: { width: 34, height: 34 },
     cardText: { flex: 1 },
     cardTitle: { fontSize: 16, fontWeight: '600', color: c.forest },
     badgeRow: { flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: 4, flexWrap: 'wrap' },

@@ -2,6 +2,51 @@
 
 Doel van dit bestand: een nieuwe Claude-chat kan dit lezen om snel te snappen wat er al is gebouwd, welke keuzes zijn gemaakt, en wat er nog open staat. Voeg bij een volgende sessie een nieuwe sectie bovenaan toe (nieuwste eerst).
 
+## 2026-12-16 — Vissen-artwork: crop/transparantie-pipeline voor eigen illustraties i.p.v. emoji
+
+**Uitgangspunt**: gebruiker wil de 🐟-emoji's in Vissen (en straks Insecten, Vogels, etc.) vervangen door echte illustraties. Ze genereert deze zelf via Gemini, puur uit een lijst Engelse naam-prompts (tekst-only, geen bestaande afbeelding als input) — dus auteursrechtelijk veilig, zelfde principe als bij het premium-kroon-icoon eerder in de sessie. Gemini levert een grid-screenshot (bv. 3×3, 1024×1024) met per vakje: een dunne grijze kaderlijn om de illustratie, en de naam als tekst eronder.
+
+**Verwerkingsproces (herhaalbaar, ook voor insecten/vogels)**:
+1. **Grid-coördinaten meten** — nooit uit het oog schatten. Sample met ImageMagick een dunne lijn (`convert bron.jpg -crop 1x1024+X+0 +repage` of `1024x1+0+Y`) op een y/x waar geen illustratie-inhoud zit (bv. net boven/onder het vakje), dump als `txt:-`, en detecteer met een klein Python-scriptje de overgangen wit→niet-wit om de exacte pixel-posities van de kaderlijnen te vinden. Hieruit volgt kolom-/rij-pitch en de exacte box-coördinaten (links/boven/breedte/hoogte) per vakje.
+2. **Bijsnijden**: `convert bron.jpg -crop WxH+X+Y +repage` per vakje, met de gemeten box-coördinaten plus wat ruimte — laat liever iets té veel witruimte staan (randlijn incluis) dan te weinig, want de floodfill-stap hieronder ruimt zowel de kaderlijn als de rest van de witte achtergrond toch op, en te krap bijsnijden kan juist een vin/kop afknippen.
+3. **Achtergrond transparant maken (floodfill vanaf de 4 hoeken, NIET simpelweg alle witte pixels vervangen)**: zie de valkuil-sectie onderaan voor de volledige uitleg waarom — kort samengevat:
+   ```bash
+   convert in.png -alpha set -bordercolor white -border 2 bordered.png
+   W=$(identify -format "%w" bordered.png); H=$(identify -format "%h" bordered.png)
+   convert bordered.png -fuzz 20% \
+     -fill none -draw "color 0,0 floodfill" \
+     -fill none -draw "color $((W-1)),0 floodfill" \
+     -fill none -draw "color 0,$((H-1)) floodfill" \
+     -fill none -draw "color $((W-1)),$((H-1)) floodfill" \
+     -shave 2x2 -trim +repage out.png
+   ```
+   Werkt verrassend goed, ook bij lastige vormen (kwal met doorschijnend lijf, vuurvis met fijne stekels, koi met grote witte vlakken) zónder legitiem wit op het dier zelf te verliezen.
+4. **Weergave in de app**: binnen de bestaande ronde `emojiBadge` (44×44, achtergrondkleur = `c.iconBg`) een `<Image resizeMode="contain" style={{width:34,height:34}} />` i.p.v. de emoji-`<Text>`, zodra `item.image` gezet is. Met transparante PNG + `contain` (nooit `cover` — dat snijdt koppen/staarten af bij een niet-vierkante bron) toont de illustratie volledig, met de bestaande cirkelkleur er "doorheen" zichtbaar in plaats van een wit blokje — werkt automatisch correct in zowel licht als donker thema.
+5. Deze `image`-prop zit generiek op `HobbyItem`/`HobbyListScreen` (`src/components/heartopia/hobby-list-screen.tsx`), dus herbruikbaar voor élk hobby-scherm (Insecten, Vogels, Tuinieren, ...), niet alleen Vissen.
+6. **Databestand**: per catalogus een `<Naam>_IMAGES: Record<string, ImageSourcePropType>`-lookup op de Engelse naam (bv. `FISH_IMAGES` in `src/data/fish.ts`), gevuld met `require('@/assets/images/<catalogus>/<slug>.png')`, en in de `use<X>()`-hook toegevoegd als `image: <NAAM>_IMAGES[r.nameEn]`. Bestandsnamen: lowercase, spaties/leestekens → `-` (bv. "Blue-and-Yellow Wrasse" → `blue-and-yellow-wrasse.png`).
+7. **Altijd eerst preview tonen vóór mergen** (expliciete wens van de gebruiker): plaats de plaatjes tijdelijk in `assets/images/<catalogus>-preview-tmp/`, patch de databron + het scherm tijdelijk, run `npx expo start --web` + Playwright-screenshots (ook met `colorScheme: 'dark'` emuleren voor donkere modus!), toon de screenshots, en draai bij elke correctieronde de tijdelijke wijzigingen terug met `git checkout -- <bestanden> && rm -rf assets/images/<tmp-map>` — pas na expliciete goedkeuring ("dit is perfect!") de wijziging permanent doorvoeren (vaste map, geen "tmp" in naam, echte commit).
+8. **Workflow-afspraak voor deze uitrol**: gebruiker stuurt alle 97 vissen (in meerdere grid-batches) vóórdat er gemerged wordt — dus steeds nieuwe vissen toevoegen aan dezelfde branch/PR (niet per batch een losse PR), pas helemaal aan het einde ready-for-review + mergen. **Status: Vissen is compleet (97/97), PR #415 gemerged.** Zelfde aanpak nu te herhalen voor Insecten en Vogels (en eventueel Tuinieren/Wilde Dieren/Wilde Ingrediënten later) zodra de gebruiker daarvoor grid-afbeeldingen aanlevert — telkens een nieuwe branch, zelfde pipeline (inclusief de floodfill-valkuil hieronder).
+
+**Belangrijke valkuilen (al een keer fout gegaan, dus niet herhalen)**:
+- Direct op de gemeten kaderlijn-coördinaten knippen (zonder een paar px inset) laat de grijze rand zelf nog staan.
+- `resizeMode="cover"` in een vierkante badge met een rechthoekige (niet-vierkante) bronfoto snijdt de kop/staart af zodra de vis dicht tegen de rand van het originele vakje getekend is — altijd `contain` gebruiken, eventueel de afbeelding iets kleiner dan de badge zelf.
+- Zonder transparantie oogt elke afbeelding als een wit blokje/rondje in de badge — vooral storend in donkere modus tegen de donkere kaart-achtergrond.
+- **Kritieke fout, pas ontdekt bij de Clownfish/Nemo-batch (door de gebruiker zelf gezien, niet door mij)**: `convert in.png -fuzz 10% -transparent white -trim` vervangt élke pixel die dicht bij wit zit, **overal in de afbeelding** — dus ook wit dat gewoon bij het dier zelf hoort (Nemo's witte strepen, een vis z'n witte buik, vinranden, de doorschijnende kwal). Dat viel in eerdere batches niet meteen op omdat de dunne zwarte contourlijn de vorm toch nog leesbaar hield, maar ingezoomd was het wit écht weg (transparant, geen "wit" meer). Dit trof vermoedelijk een flink deel van de eerste 37 verwerkte vissen (vooral opvallend bij Angelfish, Lionfish, White-Faced Surgeonfish, Mahi Mahi, Moon Jelly — allemaal met duidelijk wit/lichte vlakken).
+  - **Juiste methode**: achtergrond **vanaf de 4 hoeken naar binnen toe** (floodfill) transparant maken i.p.v. elke witte pixel los te vervangen — dan blijft wit dat door een donkerdere contour "ingesloten" is (niet verbonden met de buitenrand) altijd intact, ongeacht de fuzz-waarde:
+    ```bash
+    convert in.png -alpha set -bordercolor white -border 2 bordered.png
+    W=$(identify -format "%w" bordered.png); H=$(identify -format "%h" bordered.png)
+    convert bordered.png -fuzz 20% \
+      -fill none -draw "color 0,0 floodfill" \
+      -fill none -draw "color $((W-1)),0 floodfill" \
+      -fill none -draw "color 0,$((H-1)) floodfill" \
+      -fill none -draw "color $((W-1)),$((H-1)) floodfill" \
+      -shave 2x2 -trim +repage out.png
+    ```
+    (de 2px witte rand + shave is nodig zodat de floodfill altijd een "schoon" startpunt heeft in elke hoek, anders mislukt de floodfill soms stil als de hoekpixel zelf toevallig niet-wit is door anti-aliasing.) Dit is nu de **standaardmethode**, niet meer het simpele `-transparent white`.
+  - Als een vin/kop zo dicht tegen de rand van het brongrid staat dat er nauwelijks marge overblijft (bv. Clownfish's rugvin), kan een geïsoleerd wit "zakje" tussen twee vinpunten in de hoek-floodfill niet bereikt worden — oplossing: iets ruimer bijsnijden (meer witruimte boven/onder laten staan) zodat de achtergrond overal verbonden blijft met de hoeken.
+  - Alle al gecommitte vissen tot nu toe zijn met terugwerkende kracht opnieuw verwerkt met deze methode (zelfde bijgesneden bronbestanden, alleen de transparantie-stap overgedaan).
+
 ## 2026-11-15 (vervolg) — Productiecrash door nieuwe native dependency via OTA, direct gehotfixt
 
 **Wat er misging**: de bubbelkaart-deelfunctie uit PR #310 (zie sectie hieronder) voegde `react-native-view-shot` + `expo-sharing` toe — nieuwe *native* dependencies die nog niet in een echte `eas build` zaten. Deze is per ongeluk via `eas update` (OTA) live gezet. `app.json`'s `runtimeVersion.policy` staat op `"appVersion"` (niet `"fingerprint"`), dus Expo Updates checkt alleen het versienummer (1.0.1) en niet of de native modules daadwerkelijk aanwezig zijn in de geïnstalleerde build. Gevolg: elk toestel op versie 1.0.1 kreeg de OTA-update binnen, en crashte zodra het JS de ontbrekende native modules aanriep ("Heartopedia stopt steeds") — gemeld door een vriendin van de gebruiker, later ook bij de gebruiker zelf (bij het openen van de bubbelkaart).

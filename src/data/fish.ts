@@ -1,5 +1,7 @@
-import type { ColorKey } from '@/constants/heartopia-colors';
 import { useMemo } from 'react';
+import type { ImageSourcePropType } from 'react-native';
+
+import type { ColorKey } from '@/constants/heartopia-colors';
 
 import { EventGroup } from '@/components/heartopia/event-groups-list';
 import { useLanguage } from '@/hooks/use-language';
@@ -18,6 +20,8 @@ export interface FishItem {
   weather: string;
   xp: number;
   emoji: string;
+  /** Eigen illustratie i.p.v. het emoji-icoon, zie FISH_IMAGES hieronder — nog niet voor elke vis aanwezig. */
+  image?: ImageSourcePropType;
   /** Verkoopprijs op 1★ t/m 5★ (goud) — null als nog niet bevestigd. Bron: heartopia.life/database/fish-prices. */
   sellPriceByStar: (number | null)[] | null;
 }
@@ -147,11 +151,119 @@ const FISH_RAW: FishRaw[] = [
   { nameNl: "Blauw-gele Lipvis", nameEn: "Blue-and-Yellow Wrasse", nameEs: "Lennardi Wrasse", namePt: "Lennardi Wrasse", nameFr: "Poisson-lèvre bleu et jaune", nameDe: "Blau-gelber Lippfisch", rarityNl: "Legendarisch", rarityEn: "Legendary", spotNl: "Oostzee", spotEn: "East Sea", watertypeNl: "Zee", watertypeEn: "Sea", timeNl: "Ochtend / Overdag / Avond", timeEn: "Dawn / Day / Dusk", weatherNl: "Regenboog", weatherEn: "Rainbow", level: 14, rarityColorKey: "yellow", xp: 75, emoji: "🐟", sellPriceByStar: [610,915,1220,2440,4880] },
 ];
 
+/**
+ * Eigen illustraties (AI-gegenereerd door de gebruiker via Gemini, puur uit
+ * tekst — geen bestaande afbeelding als input, dus auteursrechtelijk veilig),
+ * transparante achtergrond. Proces: zie docs/SESSION_LOG.md ("Vissen-artwork
+ * — crop/transparantie-pipeline") voor hoe nieuwe exemplaren verwerkt worden.
+ * Nog niet elke vis heeft er een — ontbrekende vallen terug op het emoji-icoon.
+ */
+const FISH_IMAGES: Record<string, ImageSourcePropType> = {
+  Angelfish: require('@/assets/images/fish/angelfish.png'),
+  'Pink Betta': require('@/assets/images/fish/pink-betta.png'),
+  'Green Sea Turtle': require('@/assets/images/fish/green-sea-turtle.png'),
+  'Mahi Mahi': require('@/assets/images/fish/mahi-mahi.png'),
+  'Moon Jelly': require('@/assets/images/fish/moon-jelly.png'),
+  Lionfish: require('@/assets/images/fish/lionfish.png'),
+  'White-Faced Surgeonfish': require('@/assets/images/fish/white-faced-surgeonfish.png'),
+  'Azure Demoiselle': require('@/assets/images/fish/azure-demoiselle.png'),
+  'Blue-and-Yellow Wrasse': require('@/assets/images/fish/blue-and-yellow-wrasse.png'),
+  Barbel: require('@/assets/images/fish/barbel.png'),
+  Beltfish: require('@/assets/images/fish/beltfish.png'),
+  'Common Bleak': require('@/assets/images/fish/common-bleak.png'),
+  'Common Chub': require('@/assets/images/fish/common-chub.png'),
+  'Common Prawn': require('@/assets/images/fish/common-prawn.png'),
+  'Common Whitefish': require('@/assets/images/fish/common-whitefish.png'),
+  'Crucian Carp': require('@/assets/images/fish/crucian-carp.png'),
+  'European Perch': require('@/assets/images/fish/european-perch.png'),
+  'European Smelt': require('@/assets/images/fish/european-smelt.png'),
+  Minnow: require('@/assets/images/fish/minnow.png'),
+  'Oriental Shrimp': require('@/assets/images/fish/oriental-shrimp.png'),
+  Sardine: require('@/assets/images/fish/sardine.png'),
+  Scad: require('@/assets/images/fish/scad.png'),
+  Schneider: require('@/assets/images/fish/schneider.png'),
+  'Sea Bass': require('@/assets/images/fish/sea-bass.png'),
+  'Sea Stickleback': require('@/assets/images/fish/sea-stickleback.png'),
+  Seahorse: require('@/assets/images/fish/seahorse.png'),
+  'Skipjack Tuna': require('@/assets/images/fish/skipjack-tuna.png'),
+  'Spined Loach': require('@/assets/images/fish/spined-loach.png'),
+  'Striped Red Mullet': require('@/assets/images/fish/striped-red-mullet.png'),
+  Tench: require('@/assets/images/fish/tench.png'),
+  Anglerfish: require('@/assets/images/fish/anglerfish.png'),
+  'Atlantic Pygmy Octopus': require('@/assets/images/fish/atlantic-pygmy-octopus.png'),
+  'Common Octopus': require('@/assets/images/fish/common-octopus.png'),
+  'False Scad': require('@/assets/images/fish/false-scad.png'),
+  'Stone Loach': require('@/assets/images/fish/stone-loach.png'),
+  'Atlantic Salmon': require('@/assets/images/fish/atlantic-salmon.png'),
+  Turbot: require('@/assets/images/fish/turbot.png'),
+  Clownfish: require('@/assets/images/fish/clownfish.png'),
+  'Edible Frog': require('@/assets/images/fish/edible-frog.png'),
+  'European Crayfish': require('@/assets/images/fish/european-crayfish.png'),
+  'Hermit Crab': require('@/assets/images/fish/hermit-crab.png'),
+  'Mud Sunfish': require('@/assets/images/fish/mud-sunfish.png'),
+  Ruffe: require('@/assets/images/fish/ruffe.png'),
+  Streber: require('@/assets/images/fish/streber.png'),
+  Tadpole: require('@/assets/images/fish/tadpole.png'),
+  Tilapia: require('@/assets/images/fish/tilapia.png'),
+  'Red-Bellied Piranha': require('@/assets/images/fish/red-bellied-piranha.png'),
+  Zander: require('@/assets/images/fish/zander.png'),
+  Burbot: require('@/assets/images/fish/burbot.png'),
+  'Butterfly Koi': require('@/assets/images/fish/butterfly-koi.png'),
+  'Common Carp': require('@/assets/images/fish/common-carp.png'),
+  'European Plaice': require('@/assets/images/fish/european-plaice.png'),
+  Goby: require('@/assets/images/fish/goby.png'),
+  'Largemouth Bass': require('@/assets/images/fish/largemouth-bass.png'),
+  Mussel: require('@/assets/images/fish/mussel.png'),
+  'Rabbit Fish': require('@/assets/images/fish/rabbit-fish.png'),
+  'River Crab': require('@/assets/images/fish/river-crab.png'),
+  'Arctic Char': require('@/assets/images/fish/arctic-char.png'),
+  'Asian Arowana': require('@/assets/images/fish/asian-arowana.png'),
+  'Atlantic Mackerel': require('@/assets/images/fish/atlantic-mackerel.png'),
+  'Blackspot Seabream': require('@/assets/images/fish/blackspot-seabream.png'),
+  'Blackspot Sergeant': require('@/assets/images/fish/blackspot-sergeant.png'),
+  'Blue European Crayfish': require('@/assets/images/fish/blue-european-crayfish.png'),
+  'Bluefin Tuna': require('@/assets/images/fish/bluefin-tuna.png'),
+  Bluegill: require('@/assets/images/fish/bluegill.png'),
+  'Chum Salmon': require('@/assets/images/fish/chum-salmon.png'),
+  'Whale Shark': require('@/assets/images/fish/whale-shark.png'),
+  'Common Rudd': require('@/assets/images/fish/common-rudd.png'),
+  'European Eel': require('@/assets/images/fish/european-eel.png'),
+  'European Flying Squid': require('@/assets/images/fish/european-flying-squid.png'),
+  'European Lobster': require('@/assets/images/fish/european-lobster.png'),
+  'European Mudminnow': require('@/assets/images/fish/european-mudminnow.png'),
+  'Freshwater Blenny': require('@/assets/images/fish/freshwater-blenny.png'),
+  'Giant Oarfish': require('@/assets/images/fish/giant-oarfish.png'),
+  'Golden King Crab': require('@/assets/images/fish/golden-king-crab.png'),
+  Goldfish: require('@/assets/images/fish/goldfish.png'),
+  'Wels Catfish': require('@/assets/images/fish/wels-catfish.png'),
+  'Northern Pike': require('@/assets/images/fish/northern-pike.png'),
+  Nursehound: require('@/assets/images/fish/nursehound.png'),
+  'Ocean Sunfish': require('@/assets/images/fish/ocean-sunfish.png'),
+  Pufferfish: require('@/assets/images/fish/pufferfish.png'),
+  Pumpkinseed: require('@/assets/images/fish/pumpkinseed.png'),
+  'Shortfin Mako Shark': require('@/assets/images/fish/shortfin-mako-shark.png'),
+  'Smooth Hammerhead': require('@/assets/images/fish/smooth-hammerhead.png'),
+  Swordfish: require('@/assets/images/fish/swordfish.png'),
+  'Three-Spined Stickleback': require('@/assets/images/fish/three-spined-stickleback.png'),
+  Trout: require('@/assets/images/fish/trout.png'),
+  Grayling: require('@/assets/images/fish/grayling.png'),
+  Haddock: require('@/assets/images/fish/haddock.png'),
+  Huchen: require('@/assets/images/fish/huchen.png'),
+  'King Crab': require('@/assets/images/fish/king-crab.png'),
+  'Large Pearl Mussel': require('@/assets/images/fish/large-pearl-mussel.png'),
+  Lionhead: require('@/assets/images/fish/lionhead.png'),
+  'Mediterranean Killifish': require('@/assets/images/fish/mediterranean-killifish.png'),
+  Moonfish: require('@/assets/images/fish/moonfish.png'),
+  'Mottled Sculpin': require('@/assets/images/fish/mottled-sculpin.png'),
+  'Tub Gurnard': require('@/assets/images/fish/tub-gurnard.png'),
+};
+
 export function useFish(): FishItem[] {
   const { language } = useLanguage();
   return useMemo(
     () =>
       FISH_RAW.map((r) => ({
+    image: FISH_IMAGES[r.nameEn],
     name: language === 'es' ? r.nameEs : language === 'pt' ? r.namePt : language === 'fr' ? r.nameFr : language === 'de' ? r.nameDe : language === 'en' ? r.nameEn : r.nameNl,
     rarity: r.rarityEn,
     spot: r.spotEn,
