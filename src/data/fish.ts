@@ -196,6 +196,16 @@ const FISH_IMAGES: Record<string, ImageSourcePropType> = {
   'Stone Loach': require('@/assets/images/fish/stone-loach.png'),
   'Atlantic Salmon': require('@/assets/images/fish/atlantic-salmon.png'),
   Turbot: require('@/assets/images/fish/turbot.png'),
+  Clownfish: require('@/assets/images/fish/clownfish.png'),
+  'Edible Frog': require('@/assets/images/fish/edible-frog.png'),
+  'European Crayfish': require('@/assets/images/fish/european-crayfish.png'),
+  'Hermit Crab': require('@/assets/images/fish/hermit-crab.png'),
+  'Mud Sunfish': require('@/assets/images/fish/mud-sunfish.png'),
+  Ruffe: require('@/assets/images/fish/ruffe.png'),
+  Streber: require('@/assets/images/fish/streber.png'),
+  Tadpole: require('@/assets/images/fish/tadpole.png'),
+  Tilapia: require('@/assets/images/fish/tilapia.png'),
+  'Red-Bellied Piranha': require('@/assets/images/fish/red-bellied-piranha.png'),
 };
 
 export function useFish(): FishItem[] {
