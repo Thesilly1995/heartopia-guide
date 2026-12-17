@@ -81,6 +81,15 @@ const BIRD_IMAGES: Record<string, ImageSourcePropType> = {
   'Pine Grosbeak': require('@/assets/images/birds/pine-grosbeak.png'),
   'Pink Pigeon': require('@/assets/images/birds/pink-pigeon.png'),
   'Pink-Necked Green Pigeon': require('@/assets/images/birds/pink-necked-green-pigeon.png'),
+  "Przevalski's Parrotbill": require('@/assets/images/birds/przevalskis-parrotbill.png'),
+  'Red Faced Cormorant': require('@/assets/images/birds/red-faced-cormorant.png'),
+  'Red-and-Green Macaw': require('@/assets/images/birds/red-and-green-macaw.png'),
+  'Red-browed Finch': require('@/assets/images/birds/red-browed-finch.png'),
+  Redpoll: require('@/assets/images/birds/redpoll.png'),
+  'Regent Bowerbird': require('@/assets/images/birds/regent-bowerbird.png'),
+  'Ruddy Shelduck': require('@/assets/images/birds/ruddy-shelduck.png'),
+  Seagull: require('@/assets/images/birds/seagull.png'),
+  'Silver-Throated Tit': require('@/assets/images/birds/silver-throated-tit.png'),
 };
 
 interface BirdRaw {
