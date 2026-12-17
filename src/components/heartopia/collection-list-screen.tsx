@@ -124,8 +124,6 @@ export function CollectionListScreen({
       <FlatList
         data={visibleItems}
         keyExtractor={(item) => item.name}
-        numColumns={2}
-        columnWrapperStyle={styles.row}
         contentContainerStyle={styles.listContent}
         ListHeaderComponent={disclaimer ? <DisclaimerBox text={disclaimer} /> : null}
         renderItem={({ item }) => {
@@ -166,29 +164,28 @@ function makeStyles(c: ThemeColors) {
       borderColor: c.line,
     },
     listContent: { padding: 16, gap: 10 },
-    row: { gap: 10 },
     card: {
-      flex: 1,
+      flexDirection: 'row',
       alignItems: 'center',
+      gap: 12,
       backgroundColor: c.card,
       borderRadius: 16,
       borderWidth: 1,
       borderColor: c.line,
       padding: 12,
       marginBottom: 10,
-      gap: 8,
     },
     cardCollected: { backgroundColor: c.disclaimerBg, borderColor: c.disclaimerBorder },
     emojiBadge: {
-      width: 56,
-      height: 56,
-      borderRadius: 12,
+      width: 52,
+      height: 60,
+      borderRadius: 10,
       backgroundColor: c.iconBg,
       alignItems: 'center',
       justifyContent: 'center',
       overflow: 'hidden',
     },
-    emoji: { fontSize: 24 },
+    emoji: { fontSize: 20 },
     collectedOverlay: {
       position: 'absolute',
       top: 0,
@@ -199,8 +196,8 @@ function makeStyles(c: ThemeColors) {
       alignItems: 'center',
       justifyContent: 'center',
     },
-    collectedCheck: { fontSize: 18, fontWeight: '700', color: c.forest },
-    name: { fontSize: 12, color: c.forest, textAlign: 'center' },
+    collectedCheck: { fontSize: 16, fontWeight: '700', color: c.forest },
+    name: { flex: 1, fontSize: 14, color: c.forest },
     nameCollected: { textDecorationLine: 'line-through' },
   });
 }

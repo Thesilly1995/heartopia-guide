@@ -2,6 +2,14 @@
 
 Doel van dit bestand: een nieuwe Claude-chat kan dit lezen om snel te snappen wat er al is gebouwd, welke keuzes zijn gemaakt, en wat er nog open staat. Voeg bij een volgende sessie een nieuwe sectie bovenaan toe (nieuwste eerst).
 
+## 2026-12-17 — Puzzels/Boeken/CD's: layout omgezet naar de Badges-stijl (geen eigen illustraties gepland)
+
+Gebruiker gaf aan dat Puzzels (134), Boeken (40) en CD's (20) — in tegenstelling tot de dieren/planten/schelpen-catalogi hierboven — **geen** eigen AI-illustraties krijgen (te veel items, te generiek/abstract van aard voor een zinvolle Gemini-prompt). Ze vroeg om deze catalogus daarom visueel te laten aansluiten bij hoe `badges.tsx` zijn items toont (enkele-kolom lijst: icoon-badge + naam op één rij, i.p.v. de eerdere 2-koloms grid-kaarten), zodat het emoji-only karakter niet als "nog niet afgemaakt" oogt.
+
+**Wijziging**: `src/components/heartopia/collection-list-screen.tsx` (gebruikt door `puzzels-boeken.tsx`, het enige scherm dat dit component gebruikt) omgezet van `numColumns={2}` grid-kaarten naar een enkele-kolom `FlatList` met rij-kaarten (`flexDirection: 'row'`), met dezelfde afmetingen/stijl als de bestaande `emojiBadge` in `badges.tsx` (52×60, rechthoekig i.p.v. vierkant). Verder ongewijzigd: zoekbalk, subtabs, disclaimer, "verzameld"-toggle-gedrag en -teller werken identiek aan daarvoor.
+
+Branch: `claude/collections-badge-style-layout`. Geverifieerd via Playwright: Puzzels- en Boeken-tab, en het aanvinken van een item (doorstreep-tekst + overlay-vinkje, exact zoals bij Badges).
+
 ## 2026-12-17 — Schelpen (30/30) artwork + nieuwe valkuil: floodfill kan dóór een fijn getextureerd oppervlak heen lekken
 
 Ocean Cleanup → Schelpencatalogus (`src/app/ocean-cleanup.tsx`, `src/data/shells.ts`) kreeg dezelfde behandeling als eerdere catalogi: alle 30 schelpen (3 grids: 9+9+12) hebben nu een eigen illustratie i.p.v. het 🐚-emoji. Dit scherm is géén `HobbyListScreen`-instantie maar een eigen custom component — `shellEmoji`-`<Text>` kreeg dezelfde `item.image ? <Image/> : <Text>{emoji}</Text>`-fallback als elders, met een nieuwe `shellImage`-stijl (28×28, iets kleiner dan de gebruikelijke 34×34 omdat er hier geen ronde badge-container omheen zit).
