@@ -1,5 +1,6 @@
 import type { ColorKey } from '@/constants/heartopia-colors';
 import { useMemo } from 'react';
+import type { ImageSourcePropType } from 'react-native';
 
 import { EventGroup } from '@/components/heartopia/event-groups-list';
 import { useLanguage } from '@/hooks/use-language';
@@ -20,7 +21,90 @@ export interface BirdItem {
   emoji: string;
   /** Verkoopprijs op 1★ t/m 5★ (goud) — null per ster als nog niet bevestigd (bv. hoge-level vogels waar de community alleen 1★ nog kent). Bron: community-tracker "Heartopia Price List" (AthenaMM e.a.). */
   sellPriceByStar: (number | null)[] | null;
+  /** Eigen illustratie i.p.v. het emoji-icoon, zie BIRD_IMAGES hieronder — nog niet voor elke vogel aanwezig. */
+  image?: ImageSourcePropType;
 }
+
+/** Zie docs/SESSION_LOG.md ("Vissen-artwork") voor de crop/transparantie-pipeline — zelfde aanpak hier. */
+const BIRD_IMAGES: Record<string, ImageSourcePropType> = {
+  'African Olive Pigeon': require('@/assets/images/birds/african-olive-pigeon.png'),
+  'American Flamingo': require('@/assets/images/birds/american-flamingo.png'),
+  'Amur Falcon': require('@/assets/images/birds/amur-falcon.png'),
+  'Atlantic Puffin': require('@/assets/images/birds/atlantic-puffin.png'),
+  "Audouin's Gull": require('@/assets/images/birds/audouins-gull.png'),
+  'Azores Bullfinch': require('@/assets/images/birds/azores-bullfinch.png'),
+  'Azure Tit': require('@/assets/images/birds/azure-tit.png'),
+  'Baikal Teal': require('@/assets/images/birds/baikal-teal.png'),
+  'Bearded Reedling': require('@/assets/images/birds/bearded-reedling.png'),
+  'Black Peafowl': require('@/assets/images/birds/black-peafowl.png'),
+  'Black Stork': require('@/assets/images/birds/black-stork.png'),
+  'Black Swan': require('@/assets/images/birds/black-swan.png'),
+  'Blue Peafowl': require('@/assets/images/birds/blue-peafowl.png'),
+  'Blue-and-Yellow Macaw': require('@/assets/images/birds/blue-and-yellow-macaw.png'),
+  'Blue-footed Booby': require('@/assets/images/birds/blue-footed-booby.png'),
+  'Blue-headed Quail-Dove': require('@/assets/images/birds/blue-headed-quail-dove.png'),
+  'Brown Noddy': require('@/assets/images/birds/brown-noddy.png'),
+  'Chesnut-Cheeked Starling': require('@/assets/images/birds/chesnut-cheeked-starling.png'),
+  'Cinnamon Ground Dove': require('@/assets/images/birds/cinnamon-ground-dove.png'),
+  'Common Kestrel': require('@/assets/images/birds/common-kestrel.png'),
+  'Double-Barred Finch': require('@/assets/images/birds/double-barred-finch.png'),
+  'Eagle-Owl': require('@/assets/images/birds/eagle-owl.png'),
+  'Eastern Bluebird': require('@/assets/images/birds/eastern-bluebird.png'),
+  'Eurasian Bullfinch': require('@/assets/images/birds/eurasian-bullfinch.png'),
+  'Eurasian Chaffinch': require('@/assets/images/birds/eurasian-chaffinch.png'),
+  'Eurasian Collared Dove': require('@/assets/images/birds/eurasian-collared-dove.png'),
+  'Eurasian Golden Oriole': require('@/assets/images/birds/eurasian-golden-oriole.png'),
+  'Eurasian Nuthatch': require('@/assets/images/birds/eurasian-nuthatch.png'),
+  'Eurasian Wigeon': require('@/assets/images/birds/eurasian-wigeon.png'),
+  'Eurasian Wren': require('@/assets/images/birds/eurasian-wren.png'),
+  'European Bee-Eater': require('@/assets/images/birds/european-bee-eater.png'),
+  'European Robin': require('@/assets/images/birds/european-robin.png'),
+  'European Shag': require('@/assets/images/birds/european-shag.png'),
+  'Great Green Macaw': require('@/assets/images/birds/great-green-macaw.png'),
+  'Great Tit': require('@/assets/images/birds/great-tit.png'),
+  'Greater Flamingo': require('@/assets/images/birds/greater-flamingo.png'),
+  'Green Peafowl': require('@/assets/images/birds/green-peafowl.png'),
+  Hawfinch: require('@/assets/images/birds/hawfinch.png'),
+  'Imperial Shag': require('@/assets/images/birds/imperial-shag.png'),
+  'Inca Tern': require('@/assets/images/birds/inca-tern.png'),
+  'Jambu Fruit Dove': require('@/assets/images/birds/jambu-fruit-dove.png'),
+  'King Eider': require('@/assets/images/birds/king-eider.png'),
+  'Lady Amherst Pheasant': require('@/assets/images/birds/lady-amherst-pheasant.png'),
+  "Lear's Macaw": require('@/assets/images/birds/lears-macaw.png'),
+  'Lesser Flamingo': require('@/assets/images/birds/lesser-flamingo.png'),
+  'Long Eared Owl': require('@/assets/images/birds/long-eared-owl.png'),
+  'Long-Tailed Tit': require('@/assets/images/birds/long-tailed-tit.png'),
+  Mallard: require('@/assets/images/birds/mallard.png'),
+  'Paradise Tanager': require('@/assets/images/birds/paradise-tanager.png'),
+  'Peregrine Falcon': require('@/assets/images/birds/peregrine-falcon.png'),
+  'Pied Imperial Pigeon': require('@/assets/images/birds/pied-imperial-pigeon.png'),
+  'Pine Grosbeak': require('@/assets/images/birds/pine-grosbeak.png'),
+  'Pink Pigeon': require('@/assets/images/birds/pink-pigeon.png'),
+  'Pink-Necked Green Pigeon': require('@/assets/images/birds/pink-necked-green-pigeon.png'),
+  "Przevalski's Parrotbill": require('@/assets/images/birds/przevalskis-parrotbill.png'),
+  'Red Faced Cormorant': require('@/assets/images/birds/red-faced-cormorant.png'),
+  'Red-and-Green Macaw': require('@/assets/images/birds/red-and-green-macaw.png'),
+  'Red-browed Finch': require('@/assets/images/birds/red-browed-finch.png'),
+  Redpoll: require('@/assets/images/birds/redpoll.png'),
+  'Regent Bowerbird': require('@/assets/images/birds/regent-bowerbird.png'),
+  'Ruddy Shelduck': require('@/assets/images/birds/ruddy-shelduck.png'),
+  Seagull: require('@/assets/images/birds/seagull.png'),
+  'Silver-Throated Tit': require('@/assets/images/birds/silver-throated-tit.png'),
+  Smew: require('@/assets/images/birds/smew.png'),
+  'Snowy Owl': require('@/assets/images/birds/snowy-owl.png'),
+  'Spectacled Owl': require('@/assets/images/birds/spectacled-owl.png'),
+  'Stock Dove': require('@/assets/images/birds/stock-dove.png'),
+  Tern: require('@/assets/images/birds/tern.png'),
+  'Verditer Flycatcher': require('@/assets/images/birds/verditer-flycatcher.png'),
+  "Wallace's Fruit Dove": require('@/assets/images/birds/wallaces-fruit-dove.png'),
+  'White Peafowl': require('@/assets/images/birds/white-peafowl.png'),
+  'White Wagtail': require('@/assets/images/birds/white-wagtail.png'),
+  'White-Headed Duck': require('@/assets/images/birds/white-headed-duck.png'),
+  'Whooper Swan': require('@/assets/images/birds/whooper-swan.png'),
+  'Wonga Pigeon': require('@/assets/images/birds/wonga-pigeon.png'),
+  'Woodchat Shrike': require('@/assets/images/birds/woodchat-shrike.png'),
+  'Yellow Bellied Flycatcher': require('@/assets/images/birds/yellow-bellied-flycatcher.png'),
+};
 
 interface BirdRaw {
   nameNl: string;
@@ -143,6 +227,7 @@ export function useBirds(): BirdItem[] {
     xp: r.xp,
     emoji: r.emoji,
     sellPriceByStar: r.sellPriceByStar,
+    image: BIRD_IMAGES[r.nameEn],
       })),
     [language]
   );
