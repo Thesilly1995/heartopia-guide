@@ -5,6 +5,8 @@ import { useCrops } from '@/data/crops';
 import { useFlowers } from '@/data/flowers';
 import { useLanguage } from '@/hooks/use-language';
 
+const BLOEMEN_KWEEKGIDS = require('@/assets/images/tips/bloemen-kweekgids.jpg');
+
 export default function TuinierenScreen() {
   const crops = useCrops();
   const flowers = useFlowers();
@@ -25,6 +27,11 @@ export default function TuinierenScreen() {
       subTabs={[
         { key: 'gewassen', label: { nl: 'Gewassen', en: 'Crops', es: 'Cultivos', pt: 'Cultivos', fr: 'Cultures', de: 'Anbauprodukte' }[language], items: crops },
         { key: 'bloemen', label: { nl: 'Bloemen', en: 'Flowers', es: 'Flores', pt: 'Flores', fr: 'Fleurs', de: 'Blumen' }[language], items: flowers },
+        {
+          key: 'bloemen-breeden',
+          label: { nl: 'Bloemen breeden', en: 'Flower breeding', es: 'Cruce de flores', pt: 'Cruzamento de flores', fr: 'Croisement de fleurs', de: 'Blumen kreuzen' }[language],
+          imageContent: { image: BLOEMEN_KWEEKGIDS, aspectRatio: 1024 / 1002, premiumLocked: true },
+        },
       ]}
       />
     </>

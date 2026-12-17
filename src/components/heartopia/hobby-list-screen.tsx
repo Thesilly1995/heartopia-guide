@@ -8,12 +8,15 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { EventGroup, EventGroupsList } from '@/components/heartopia/event-groups-list';
 import { HobbyLevelBox } from '@/components/heartopia/hobby-level-box';
+import { PremiumCrownIcon } from '@/components/heartopia/premium-crown-icon';
 import { RarityPill } from '@/components/heartopia/rarity-pill';
 import { RelatedLink, RelatedPages } from '@/components/heartopia/related-pages';
 import { StarRow } from '@/components/heartopia/star-row';
+import { ZoomableImage } from '@/components/heartopia/zoomable-image';
 import { ColorKey, ThemeColors, useHeartopiaColors } from '@/constants/heartopia-colors';
 import { HOBBY_LEVEL_MAX, HobbyLevelKey, useHobbyLevels } from '@/data/hobby-levels';
 import { Language, useLanguage } from '@/hooks/use-language';
+import { usePremium } from '@/hooks/use-premium';
 
 export interface HobbyItem {
   name: string;
@@ -47,6 +50,8 @@ export interface HobbySubTab {
   eventGroups?: EventGroup[];
   /** Max hobby-niveau voor déze subtab specifiek (bv. Zand/Sneeuw/Pompoen bij Beeldhouwen hebben elk hun eigen niveau). */
   levelCap?: number;
+  /** Toont, i.p.v. de normale gefilterde lijst, één losse afbeelding (bv. een community-gids) — zoek/filter-chips worden dan verborgen. */
+  imageContent?: { image: ImageSourcePropType; aspectRatio: number; premiumLocked?: boolean };
 }
 
 const LEVEL_FILTERS = ['Alle', 1, 3, 5, 7, 9] as const;
@@ -100,6 +105,7 @@ const STRINGS = {
     progressNoMastery: '🏆 Nog geen mastery',
     eventsTab: '🎉 Events',
     noEventsYet: 'Nog geen events vastgelegd voor deze catalogus.',
+    premiumOnly: 'Alleen voor Premium-leden',
   },
   en: {
     back: '‹ Back',
@@ -129,6 +135,7 @@ const STRINGS = {
     progressNoMastery: '🏆 No mastery yet',
     eventsTab: '🎉 Events',
     noEventsYet: 'No events recorded yet for this catalog.',
+    premiumOnly: 'Premium members only',
   },
   es: {
     back: '‹ Volver',
@@ -158,6 +165,7 @@ const STRINGS = {
     progressNoMastery: '🏆 Aún sin maestría',
     eventsTab: '🎉 Eventos',
     noEventsYet: 'Todavía no hay eventos registrados para este catálogo.',
+    premiumOnly: 'Solo para miembros Premium',
   },
   pt: {
     back: '‹ Voltar',
@@ -187,6 +195,7 @@ const STRINGS = {
     progressNoMastery: '🏆 Ainda sem maestria',
     eventsTab: '🎉 Eventos',
     noEventsYet: 'Ainda não há eventos registrados para este catálogo.',
+    premiumOnly: 'Somente para membros Premium',
   },
   fr: {
     back: '‹ Retour',
@@ -216,6 +225,7 @@ const STRINGS = {
     progressNoMastery: '🏆 Pas encore de maîtrise',
     eventsTab: '🎉 Événements',
     noEventsYet: 'Aucun événement encore enregistré pour ce catalogue.',
+    premiumOnly: 'Réservé aux membres Premium',
   },
   de: {
     back: '‹ Zurück',
@@ -245,6 +255,7 @@ const STRINGS = {
     progressNoMastery: '🏆 Noch keine Meisterschaft',
     eventsTab: '🎉 Events',
     noEventsYet: 'Noch keine Events für diesen Katalog erfasst.',
+    premiumOnly: 'Nur für Premium-Mitglieder',
   },
 } as const;
 
@@ -297,12 +308,14 @@ export function HobbyListScreen({
   const [mastery, setMastery] = useState<Record<string, boolean>>({});
   const { levels: hobbyLevels, setLevel: setHobbyLevel } = useHobbyLevels();
   const [subLevels, setSubLevels] = useState<Record<string, string>>({});
+  const { premium } = usePremium();
 
   const weatherFilter = weatherIndex === -1 ? 'Alle' : WEATHER_WORDS[language][weatherIndex];
   const timeFilter = timeIndex === -1 ? 'Alle' : TIME_WORDS[language][timeIndex];
 
   const activeTab = subTabs?.find((tab) => tab.key === activeSub);
   const isEventTab = !!activeTab?.eventGroups;
+  const isImageTab = !!activeTab?.imageContent;
   const activeItems = subTabs ? (activeTab?.items ?? []) : (items ?? []);
   const hasWeather = activeItems.length > 0 && activeItems[0].weather !== undefined;
   const hasTime = activeItems.length > 0 && activeItems[0].time !== undefined;
@@ -472,9 +485,9 @@ export function HobbyListScreen({
           </View>
         )}
 
-        {!isEventTab && <Text style={styles.headerCount}>{s.itemsInGuide(visibleItems.length)}</Text>}
+        {!isEventTab && !isImageTab && <Text style={styles.headerCount}>{s.itemsInGuide(visibleItems.length)}</Text>}
 
-        {!isEventTab && levelKey && (
+        {!isEventTab && !isImageTab && levelKey && (
           <HobbyLevelBox
             language={language}
             value={hobbyLevels[levelKey] ?? ''}
@@ -483,7 +496,7 @@ export function HobbyListScreen({
           />
         )}
 
-        {!isEventTab && activeTab?.levelCap !== undefined && (
+        {!isEventTab && !isImageTab && activeTab?.levelCap !== undefined && (
           <HobbyLevelBox
             language={language}
             value={subLevels[activeSub] ?? ''}
@@ -492,7 +505,7 @@ export function HobbyListScreen({
           />
         )}
 
-        {!isEventTab && (
+        {!isEventTab && !isImageTab && (
         <>
         <TextInput
           value={query}
@@ -628,6 +641,29 @@ export function HobbyListScreen({
             onSetStar={setItemStar}
             bestResultLabel={s.bestResult}
           />
+          <RelatedPages language={language} links={relatedLinks ?? []} />
+        </ScrollView>
+      </SafeAreaView>
+    );
+  }
+
+  if (isImageTab) {
+    const { image, aspectRatio, premiumLocked } = activeTab!.imageContent!;
+    const locked = !!premiumLocked && !premium;
+    return (
+      <SafeAreaView style={styles.safeArea} edges={['top']}>
+        <ScrollView contentContainerStyle={styles.listContent}>
+          {listHeader}
+          {locked ? (
+            <Pressable style={styles.imageLockedCard} onPress={() => router.push('/dashboard' as never)}>
+              <PremiumCrownIcon size={28} />
+              <Text style={styles.imageLockedText}>{s.premiumOnly}</Text>
+            </Pressable>
+          ) : (
+            <View style={styles.guideImageWrap}>
+              <ZoomableImage source={image} aspectRatio={aspectRatio} />
+            </View>
+          )}
           <RelatedPages language={language} links={relatedLinks ?? []} />
         </ScrollView>
       </SafeAreaView>
@@ -821,6 +857,9 @@ function makeStyles(c: ThemeColors) {
     emojiBadge: { width: 44, height: 44, borderRadius: 22, backgroundColor: c.iconBg, alignItems: 'center', justifyContent: 'center' },
     emoji: { fontSize: 20 },
     emojiImage: { width: 34, height: 34 },
+    guideImageWrap: { marginBottom: 10 },
+    imageLockedCard: { alignItems: 'center', justifyContent: 'center', gap: 10, backgroundColor: c.card, borderRadius: 16, borderWidth: 1, borderColor: c.line, paddingVertical: 48 },
+    imageLockedText: { fontSize: 14, fontWeight: '700', color: c.forestSoft },
     cardText: { flex: 1 },
     cardTitle: { fontSize: 16, fontWeight: '600', color: c.forest },
     badgeRow: { flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: 4, flexWrap: 'wrap' },
