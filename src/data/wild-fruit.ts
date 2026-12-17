@@ -1,4 +1,5 @@
 import { useMemo } from 'react';
+import type { ImageSourcePropType } from 'react-native';
 
 import { useLanguage } from '@/hooks/use-language';
 
@@ -8,6 +9,8 @@ export interface ForagedItem {
   sellPrice: string;
   energy: string;
   emoji: string;
+  /** Eigen illustratie i.p.v. het emoji-icoon, zie WILD_FRUIT_IMAGES hieronder — nog niet voor elk item aanwezig. */
+  image?: ImageSourcePropType;
 }
 
 interface ForagedRaw {
@@ -32,6 +35,13 @@ const WILD_FRUIT_RAW: ForagedRaw[] = [
   { nameNl: "Bosbes", nameEn: "Blueberry", nameEs: "Arándano", namePt: "Mirtilo", nameFr: "Myrtille", nameDe: "Heidelbeere", spotNl: "Thuisfront: West, Noord & Oost", spotEn: "Home front: West, North & East", spotEs: "Frente del hogar: Oeste, Norte y Este", spotPt: "Frente da casa: Oeste, Norte e Leste", sellPrice: "16 🪙", energy: "+5", emoji: "🫐" },
   { nameNl: "Framboos", nameEn: "Raspberry", nameEs: "Frambuesa", namePt: "Framboesa", nameFr: "Framboise", nameDe: "Himbeere", spotNl: "Thuisfront: West", spotEn: "Home front: West", spotEs: "Frente del hogar: Oeste", spotPt: "Frente da casa: Oeste", sellPrice: "26 🪙", energy: "+7", emoji: "🍓" },
 ];
+
+const WILD_FRUIT_IMAGES: Record<string, ImageSourcePropType> = {
+  Apple: require('@/assets/images/wild-fruit/apple.png'),
+  Mandarin: require('@/assets/images/wild-fruit/mandarin.png'),
+  Blueberry: require('@/assets/images/wild-fruit/blueberry.png'),
+  Raspberry: require('@/assets/images/wild-fruit/raspberry.png'),
+};
 
 /** Bevestigd door de gebruiker (in-game gecheckt, sep 2026): de enige wilde vrucht die honden lusten — voor de voedingslijst bij Dog & Cat Moments. Katten eten geen wilde vruchten. */
 const DOG_SAFE_WILD_FRUIT_NAMES_EN = ['Apple'];
@@ -58,6 +68,7 @@ export function useWildFruit(): ForagedItem[] {
     sellPrice: r.sellPrice,
     energy: r.energy,
     emoji: r.emoji,
+    image: WILD_FRUIT_IMAGES[r.nameEn],
       })),
     [language]
   );
