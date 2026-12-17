@@ -40,6 +40,17 @@ const WILD_MATERIALS_RAW: ForagedRaw[] = [
   { nameNl: "Zwervend Eikenhout", nameEn: "Roaming Oak Timber", nameEs: "Madera de Roble Errante", namePt: "Madeira de Carvalho Errante", nameFr: "Chêne errant", nameDe: "Strandholz", spotNl: "Zwervende Eik", spotEn: "Roaming Oak-Oak", spotEs: "Roble Errante", spotPt: "Carvalho Errante", sellPrice: "150 🪙", energy: "—", emoji: "🪵" },
 ];
 
+const WILD_MATERIALS_IMAGES: Record<string, ImageSourcePropType> = {
+  Bamboo: require('@/assets/images/wild-materials/bamboo.png'),
+  Branch: require('@/assets/images/wild-materials/branch.png'),
+  Ore: require('@/assets/images/wild-materials/ore.png'),
+  Stone: require('@/assets/images/wild-materials/stone.png'),
+  Timber: require('@/assets/images/wild-materials/timber.png'),
+  'Quality Timber': require('@/assets/images/wild-materials/quality-timber.png'),
+  'Rare Timber': require('@/assets/images/wild-materials/rare-timber.png'),
+  'Roaming Oak Timber': require('@/assets/images/wild-materials/roaming-oak-timber.png'),
+};
+
 export function useWildMaterials(): ForagedItem[] {
   const { language } = useLanguage();
   return useMemo(
@@ -50,6 +61,7 @@ export function useWildMaterials(): ForagedItem[] {
     sellPrice: r.sellPrice,
     energy: r.energy,
     emoji: r.emoji,
+    image: WILD_MATERIALS_IMAGES[r.nameEn],
       })),
     [language]
   );
