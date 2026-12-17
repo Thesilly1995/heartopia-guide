@@ -99,6 +99,11 @@ const BIRD_IMAGES: Record<string, ImageSourcePropType> = {
   "Wallace's Fruit Dove": require('@/assets/images/birds/wallaces-fruit-dove.png'),
   'White Peafowl': require('@/assets/images/birds/white-peafowl.png'),
   'White Wagtail': require('@/assets/images/birds/white-wagtail.png'),
+  'White-Headed Duck': require('@/assets/images/birds/white-headed-duck.png'),
+  'Whooper Swan': require('@/assets/images/birds/whooper-swan.png'),
+  'Wonga Pigeon': require('@/assets/images/birds/wonga-pigeon.png'),
+  'Woodchat Shrike': require('@/assets/images/birds/woodchat-shrike.png'),
+  'Yellow Bellied Flycatcher': require('@/assets/images/birds/yellow-bellied-flycatcher.png'),
 };
 
 interface BirdRaw {
