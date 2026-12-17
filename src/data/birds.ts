@@ -1,5 +1,6 @@
 import type { ColorKey } from '@/constants/heartopia-colors';
 import { useMemo } from 'react';
+import type { ImageSourcePropType } from 'react-native';
 
 import { EventGroup } from '@/components/heartopia/event-groups-list';
 import { useLanguage } from '@/hooks/use-language';
@@ -20,7 +21,22 @@ export interface BirdItem {
   emoji: string;
   /** Verkoopprijs op 1★ t/m 5★ (goud) — null per ster als nog niet bevestigd (bv. hoge-level vogels waar de community alleen 1★ nog kent). Bron: community-tracker "Heartopia Price List" (AthenaMM e.a.). */
   sellPriceByStar: (number | null)[] | null;
+  /** Eigen illustratie i.p.v. het emoji-icoon, zie BIRD_IMAGES hieronder — nog niet voor elke vogel aanwezig. */
+  image?: ImageSourcePropType;
 }
+
+/** Zie docs/SESSION_LOG.md ("Vissen-artwork") voor de crop/transparantie-pipeline — zelfde aanpak hier. */
+const BIRD_IMAGES: Record<string, ImageSourcePropType> = {
+  'African Olive Pigeon': require('@/assets/images/birds/african-olive-pigeon.png'),
+  'American Flamingo': require('@/assets/images/birds/american-flamingo.png'),
+  'Amur Falcon': require('@/assets/images/birds/amur-falcon.png'),
+  'Atlantic Puffin': require('@/assets/images/birds/atlantic-puffin.png'),
+  "Audouin's Gull": require('@/assets/images/birds/audouins-gull.png'),
+  'Azores Bullfinch': require('@/assets/images/birds/azores-bullfinch.png'),
+  'Azure Tit': require('@/assets/images/birds/azure-tit.png'),
+  'Baikal Teal': require('@/assets/images/birds/baikal-teal.png'),
+  'Bearded Reedling': require('@/assets/images/birds/bearded-reedling.png'),
+};
 
 interface BirdRaw {
   nameNl: string;
@@ -143,6 +159,7 @@ export function useBirds(): BirdItem[] {
     xp: r.xp,
     emoji: r.emoji,
     sellPriceByStar: r.sellPriceByStar,
+    image: BIRD_IMAGES[r.nameEn],
       })),
     [language]
   );
