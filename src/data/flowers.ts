@@ -1,5 +1,6 @@
 import type { ColorKey } from '@/constants/heartopia-colors';
 import { useMemo } from 'react';
+import type { ImageSourcePropType } from 'react-native';
 
 import { Language, useLanguage } from '@/hooks/use-language';
 
@@ -13,6 +14,8 @@ export interface FlowerItem {
   emoji: string;
   /** Verkoopprijs op 1★ t/m 5★ (goud) — null als nog niet bevestigd. Bron: community-tracker "Heartopia Price List" (hiimaa_44 op X, via AthenaMM-tracker). */
   sellPriceByStar: (number | null)[] | null;
+  /** Eigen illustratie i.p.v. het emoji-icoon, zie FLOWER_IMAGES hieronder. */
+  image?: ImageSourcePropType;
 }
 
 interface FlowerRaw {
@@ -51,6 +54,22 @@ const FLOWERS_RAW: FlowerRaw[] = [
   { nameNl: "Ooievaarsbek", nameEn: "Cranesbill", nameEs: "Geranio Silvestre", namePt: "Gerânio Silvestre", nameFr: "Géranium", nameDe: "Storchschnabel", rarityNl: "Legendarisch", rarityEn: "Legendary", growTimeNl: "3 dagen", growTimeEn: "3 days", growTimeEs: "3 días", growTimePt: "3 dias", level: 13, rarityColorKey: "yellow", seedPrice: 300, emoji: "🌸", sellPriceByStar: [825,1240,null,null,null] },
 ];
 
+const FLOWER_IMAGES: Record<string, ImageSourcePropType> = {
+  Daisy: require('@/assets/images/flowers/daisy.png'),
+  Pansy: require('@/assets/images/flowers/pansy.png'),
+  'Corn Poppy': require('@/assets/images/flowers/corn-poppy.png'),
+  Laceleaf: require('@/assets/images/flowers/laceleaf.png'),
+  'Calla Lily': require('@/assets/images/flowers/calla-lily.png'),
+  'Morning Glory': require('@/assets/images/flowers/morning-glory.png'),
+  Carnation: require('@/assets/images/flowers/carnation.png'),
+  Tulip: require('@/assets/images/flowers/tulip.png'),
+  Lily: require('@/assets/images/flowers/lily.png'),
+  Rose: require('@/assets/images/flowers/rose.png'),
+  Hyacinth: require('@/assets/images/flowers/hyacinth.png'),
+  'Moth Orchid': require('@/assets/images/flowers/moth-orchid.png'),
+  Cranesbill: require('@/assets/images/flowers/cranesbill.png'),
+};
+
 const FLOWER_GROW_TIME_BY_LANG = (r: FlowerRaw, language: Language) =>
   language === 'es' ? r.growTimeEs : language === 'pt' ? r.growTimePt : language === 'fr' ? r.growTimeEn : language === 'de' ? r.growTimeEn : language === 'en' ? r.growTimeEn : r.growTimeNl;
 
@@ -67,6 +86,7 @@ export function useFlowers(): FlowerItem[] {
     seedPrice: r.seedPrice,
     emoji: r.emoji,
     sellPriceByStar: r.sellPriceByStar,
+    image: FLOWER_IMAGES[r.nameEn],
       })),
     [language]
   );

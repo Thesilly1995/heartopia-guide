@@ -1,5 +1,6 @@
 import type { ColorKey } from '@/constants/heartopia-colors';
 import { useMemo } from 'react';
+import type { ImageSourcePropType } from 'react-native';
 
 import { Language, useLanguage } from '@/hooks/use-language';
 
@@ -13,6 +14,8 @@ export interface CropItem {
   emoji: string;
   /** Verkoopprijs op 1★ t/m 5★ (goud) — null als nog niet bevestigd. Bron: community-tracker "Heartopia Price List" (AthenaMM e.a.). */
   sellPriceByStar: number[] | null;
+  /** Eigen illustratie i.p.v. het emoji-icoon, zie CROP_IMAGES hieronder. */
+  image?: ImageSourcePropType;
 }
 
 interface CropRaw {
@@ -54,6 +57,24 @@ const CROPS_RAW: CropRaw[] = [
   { nameNl: "Pompoen", nameEn: "Pumpkin", nameEs: "Calabaza", namePt: "Abóbora", nameFr: "Citrouille", nameDe: "Kürbis", rarityNl: "Gewoon", rarityEn: "Common", growTimeNl: "15 min", growTimeEn: "15 min", growTimeEs: "15 min", growTimePt: "15 min", level: 1, rarityColorKey: "forestSoft", seedPrice: 10, emoji: "🎃", sellPriceByStar: [30,40,50,60,90] },
 ];
 
+const CROP_IMAGES: Record<string, ImageSourcePropType> = {
+  Potato: require('@/assets/images/crops/potato.png'),
+  Tomato: require('@/assets/images/crops/tomato.png'),
+  'Paddy Rice': require('@/assets/images/crops/paddy-rice.png'),
+  Wheat: require('@/assets/images/crops/wheat.png'),
+  Lettuce: require('@/assets/images/crops/lettuce.png'),
+  Pineapple: require('@/assets/images/crops/pineapple.png'),
+  Carrot: require('@/assets/images/crops/carrot.png'),
+  Corn: require('@/assets/images/crops/corn.png'),
+  Strawberry: require('@/assets/images/crops/strawberry.png'),
+  Grape: require('@/assets/images/crops/grape.png'),
+  Eggplant: require('@/assets/images/crops/eggplant.png'),
+  'Tea Leaf': require('@/assets/images/crops/tea-leaf.png'),
+  Cocoa: require('@/assets/images/crops/cocoa.png'),
+  Avocado: require('@/assets/images/crops/avocado.png'),
+  Pumpkin: require('@/assets/images/crops/pumpkin.png'),
+};
+
 const GROW_TIME_BY_LANG = (r: CropRaw, language: Language) =>
   language === 'es' ? r.growTimeEs : language === 'pt' ? r.growTimePt : language === 'fr' ? r.growTimeEn : language === 'de' ? r.growTimeEn : language === 'en' ? r.growTimeEn : r.growTimeNl;
 
@@ -70,6 +91,7 @@ export function useCrops(): CropItem[] {
     seedPrice: r.seedPrice,
     emoji: r.emoji,
     sellPriceByStar: r.sellPriceByStar,
+    image: CROP_IMAGES[r.nameEn],
       })),
     [language]
   );
