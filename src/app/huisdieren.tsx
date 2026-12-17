@@ -35,13 +35,88 @@ interface FeedingEntry {
   disliked: boolean;
 }
 
-/** Oude opslag had 1 naam (string) per ras; migreert dat naar het huidige array-formaat. */
-function migratePetNames(raw: Record<string, string | string[]>): Record<string, string[]> {
-  const migrated: Record<string, string[]> = {};
-  for (const [breed, value] of Object.entries(raw)) {
-    migrated[breed] = Array.isArray(value) ? value : [value];
+/** Eén individueel dier binnen een ras — eigen `id` i.p.v. array-index, zodat verwijderen/herordenen geen data van een ander dier laat verschuiven. */
+interface PetSlot {
+  id: string;
+  name: string;
+}
+
+/** Stabiel ID voor het eerste (of enige) dier van een ras — gebruikt zowel bij migratie van oude per-ras-data als als standaard-ID zolang er nog geen 2e dier is toegevoegd. */
+function legacySlotId(breed: string): string {
+  return `${breed}::legacy0`;
+}
+
+function newSlotId(breed: string): string {
+  return `${breed}::${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
+}
+
+/**
+ * Migreert alle oude opslagformaten naar het huidige "per individueel dier"-formaat:
+ * - oudste formaat: 1 naam (string) per ras, vriendschap/acties/voeding/geprobeerd opgeslagen per ras.
+ * - tussenformaat: meerdere namen (string[]) per ras, maar nog steeds vriendschap/acties/voeding/geprobeerd per ras gedeeld.
+ * - huidig formaat: meerdere `PetSlot[]` (elk met eigen stabiel ID) per ras, vriendschap/acties/voeding/geprobeerd per dier-ID.
+ * Bestaande per-ras-data verhuist naar het eerste dier (`legacySlotId`) zodat niemand voortgang kwijtraakt.
+ * Oude per-ras-sleutels blijven onaangeroerd in de opslag staan (onschadelijke, ongebruikte restjes) i.p.v. actief opgeruimd te worden.
+ */
+function migratePetState(
+  breeds: string[],
+  namesRaw: Record<string, string | string[] | PetSlot[]> | null,
+  bondsRaw: Record<string, number> | null,
+  actionsRaw: Record<string, number> | null,
+  feedingRaw: Record<string, FeedingEntry[]> | null,
+  triedRaw: Record<string, string[]> | null
+): {
+  names: Record<string, PetSlot[]>;
+  bonds: Record<string, number>;
+  actions: Record<string, number>;
+  feeding: Record<string, FeedingEntry[]>;
+  tried: Record<string, string[]>;
+} {
+  const names: Record<string, PetSlot[]> = {};
+  const bonds: Record<string, number> = { ...(bondsRaw || {}) };
+  const actions: Record<string, number> = { ...(actionsRaw || {}) };
+  const feeding: Record<string, FeedingEntry[]> = { ...(feedingRaw || {}) };
+  const tried: Record<string, string[]> = { ...(triedRaw || {}) };
+
+  for (const breed of breeds) {
+    const rawNames = namesRaw?.[breed];
+    let slots: PetSlot[];
+    if (Array.isArray(rawNames) && rawNames.length > 0 && typeof rawNames[0] !== 'string') {
+      slots = rawNames as PetSlot[];
+    } else if (Array.isArray(rawNames)) {
+      slots = (rawNames as string[]).map((name, i) => ({ id: i === 0 ? legacySlotId(breed) : newSlotId(breed), name }));
+    } else if (typeof rawNames === 'string') {
+      slots = [{ id: legacySlotId(breed), name: rawNames }];
+    } else {
+      slots = [];
+    }
+
+    const hasLegacyBreedData =
+      bondsRaw?.[breed] !== undefined ||
+      feedingRaw?.[breed] !== undefined ||
+      triedRaw?.[breed] !== undefined ||
+      Object.keys(actionsRaw || {}).some((k) => k.startsWith(`${breed}::`));
+    if (slots.length === 0 && hasLegacyBreedData) {
+      slots = [{ id: legacySlotId(breed), name: '' }];
+    }
+    if (slots.length > 0) names[breed] = slots;
+
+    const firstId = slots[0]?.id;
+    if (firstId) {
+      if (bondsRaw?.[breed] !== undefined && bonds[firstId] === undefined) bonds[firstId] = bondsRaw[breed];
+      if (feedingRaw?.[breed] !== undefined && feeding[firstId] === undefined) feeding[firstId] = feedingRaw[breed];
+      if (triedRaw?.[breed] !== undefined && tried[firstId] === undefined) tried[firstId] = triedRaw[breed];
+      for (const [k, v] of Object.entries(actionsRaw || {})) {
+        if (k.startsWith(`${breed}::`)) {
+          const actionKey = k.slice(breed.length + 2);
+          const newKey = `${firstId}::${actionKey}`;
+          if (actions[newKey] === undefined) actions[newKey] = v;
+        }
+      }
+    }
   }
-  return migrated;
+
+  return { names, bonds, actions, feeding, tried };
 }
 
 const FAVORITE_FOOD_NOTE = {
@@ -259,13 +334,13 @@ export default function HuisdierenScreen() {
     [tab, s, petFood, CAT_SAFE_FISH, DOG_SAFE_RECIPES, DOG_SAFE_WILD_MUSHROOMS, DOG_SAFE_WILD_FRUIT]
   );
   const [openName, setOpenName] = useState<string | null>(null);
-  const [foodOpenName, setFoodOpenName] = useState<string | null>(null);
-  const [actionsOpenName, setActionsOpenName] = useState<string | null>(null);
+  const [foodOpenId, setFoodOpenId] = useState<string | null>(null);
+  const [actionsOpenId, setActionsOpenId] = useState<string | null>(null);
   const [foodInput, setFoodInput] = useState('');
   const [bonds, setBonds] = useState<Record<string, number>>({});
   const [actions, setActions] = useState<Record<string, number>>({});
   const [feeding, setFeeding] = useState<Record<string, FeedingEntry[]>>({});
-  const [petNames, setPetNames] = useState<Record<string, string[]>>({});
+  const [petNames, setPetNames] = useState<Record<string, PetSlot[]>>({});
   const [triedDishes, setTriedDishes] = useState<Record<string, string[]>>({});
   const [expandedCategory, setExpandedCategory] = useState<string | null>(null);
   const [sortAz, setSortAz] = useState(false);
@@ -282,11 +357,20 @@ export default function HuisdierenScreen() {
           AsyncStorage.getItem(TRIED_DISHES_KEY),
           AsyncStorage.getItem(PET_LEVEL_KEY),
         ]);
-        setBonds(bondsRaw ? JSON.parse(bondsRaw) : {});
-        setActions(actionsRaw ? JSON.parse(actionsRaw) : {});
-        setFeeding(feedingRaw ? JSON.parse(feedingRaw) : {});
-        setPetNames(namesRaw ? migratePetNames(JSON.parse(namesRaw)) : {});
-        setTriedDishes(triedRaw ? JSON.parse(triedRaw) : {});
+        const breeds = [...CATS, ...DOGS].map((p) => p.name);
+        const migrated = migratePetState(
+          breeds,
+          namesRaw ? JSON.parse(namesRaw) : null,
+          bondsRaw ? JSON.parse(bondsRaw) : null,
+          actionsRaw ? JSON.parse(actionsRaw) : null,
+          feedingRaw ? JSON.parse(feedingRaw) : null,
+          triedRaw ? JSON.parse(triedRaw) : null
+        );
+        setBonds(migrated.bonds);
+        setActions(migrated.actions);
+        setFeeding(migrated.feeding);
+        setPetNames(migrated.names);
+        setTriedDishes(migrated.tried);
         setPetLevels(petLevelsRaw ? JSON.parse(petLevelsRaw) : {});
       } catch {
         setBonds({});
@@ -367,7 +451,7 @@ export default function HuisdierenScreen() {
     saveFeeding({ ...feeding, [name]: current.filter((_, i) => i !== index) });
   };
 
-  const savePetNames = async (updated: Record<string, string[]>) => {
+  const savePetNames = async (updated: Record<string, PetSlot[]>) => {
     setPetNames(updated);
     try {
       await AsyncStorage.setItem(NAMES_KEY, JSON.stringify(updated));
@@ -376,20 +460,42 @@ export default function HuisdierenScreen() {
     }
   };
 
-  const setPetNameAt = (breed: string, index: number, value: string) => {
-    const current = petNames[breed] || [''];
-    const updatedNames = current.map((n, i) => (i === index ? value : n));
+  const defaultSlots = (breed: string): PetSlot[] => petNames[breed] || [{ id: legacySlotId(breed), name: '' }];
+
+  const setPetNameAt = (breed: string, id: string, value: string) => {
+    const current = defaultSlots(breed);
+    const updatedNames = current.map((slot) => (slot.id === id ? { ...slot, name: value } : slot));
     savePetNames({ ...petNames, [breed]: updatedNames });
   };
 
   const addPetName = (breed: string) => {
-    const current = petNames[breed] || [''];
-    savePetNames({ ...petNames, [breed]: [...current, ''] });
+    const current = defaultSlots(breed);
+    savePetNames({ ...petNames, [breed]: [...current, { id: newSlotId(breed), name: '' }] });
   };
 
-  const removePetNameAt = (breed: string, index: number) => {
-    const current = petNames[breed] || [''];
-    savePetNames({ ...petNames, [breed]: current.filter((_, i) => i !== index) });
+  /** Verwijdert ook de bijbehorende vriendschap/acties/voeding/geprobeerd-gegevens van dit dier, zodat ze niet per ongeluk aan een later toegevoegd dier blijven hangen. */
+  const removePetNameAt = (breed: string, id: string) => {
+    const current = defaultSlots(breed);
+    savePetNames({ ...petNames, [breed]: current.filter((slot) => slot.id !== id) });
+
+    const { [id]: _removedBond, ...restBonds } = bonds;
+    setBonds(restBonds);
+    AsyncStorage.setItem(BONDS_KEY, JSON.stringify(restBonds)).catch(() => {});
+
+    const { [id]: _removedFeeding, ...restFeeding } = feeding;
+    setFeeding(restFeeding);
+    AsyncStorage.setItem(FEEDING_KEY, JSON.stringify(restFeeding)).catch(() => {});
+
+    const { [id]: _removedTried, ...restTried } = triedDishes;
+    setTriedDishes(restTried);
+    AsyncStorage.setItem(TRIED_DISHES_KEY, JSON.stringify(restTried)).catch(() => {});
+
+    const restActions = Object.fromEntries(Object.entries(actions).filter(([k]) => !k.startsWith(`${id}::`)));
+    setActions(restActions);
+    AsyncStorage.setItem(ACTIONS_KEY, JSON.stringify(restActions)).catch(() => {});
+
+    if (actionsOpenId === id) setActionsOpenId(null);
+    if (foodOpenId === id) setFoodOpenId(null);
   };
 
   const toggleTriedDish = async (name: string, dish: string) => {
@@ -408,15 +514,17 @@ export default function HuisdierenScreen() {
 
   const items: (CatItem | DogItem)[] = tab === 'cats' ? CATS : DOGS;
   const petActions = tab === 'cats' ? CAT_ACTIONS : DOG_ACTIONS;
+  const breedMaxBond = (breed: string): number =>
+    Math.max(0, ...(petNames[breed] || []).map((slot) => bonds[slot.id] || 0));
   const sortedItems = useMemo(() => {
     if (sortAz) return [...items].sort((a, b) => a.name.localeCompare(b.name));
     return [...items].sort((a, b) => {
-      const aBonded = (bonds[a.name] || 0) > 0;
-      const bBonded = (bonds[b.name] || 0) > 0;
+      const aBonded = breedMaxBond(a.name) > 0;
+      const bBonded = breedMaxBond(b.name) > 0;
       if (aBonded === bBonded) return 0;
       return aBonded ? -1 : 1;
     });
-  }, [items, bonds, sortAz]);
+  }, [items, bonds, petNames, sortAz]);
 
   return (
     <SafeAreaView style={styles.safeArea} edges={['top']}>
@@ -433,7 +541,7 @@ export default function HuisdierenScreen() {
         onTabChange={(k) => {
           setTab(k as 'cats' | 'dogs');
           setOpenName(null);
-          setFoodOpenName(null);
+          setFoodOpenId(null);
           setFoodInput('');
           setExpandedCategory(null);
         }}
@@ -486,163 +594,166 @@ export default function HuisdierenScreen() {
                   <Text style={styles.cardTitle} numberOfLines={1}>
                     {pet.name}
                   </Text>
-                  {bonds[pet.name] > 0 && <Text style={styles.bondText}>Lv.{bonds[pet.name]}/15</Text>}
+                  {breedMaxBond(pet.name) > 0 && <Text style={styles.bondText}>Lv.{breedMaxBond(pet.name)}/15</Text>}
                 </View>
                 <Text style={styles.chevron}>{isOpen ? '⌄' : '›'}</Text>
               </Pressable>
 
               {isOpen && (
                 <View style={styles.cardBody}>
-                  {(petNames[pet.name] && petNames[pet.name].length > 0 ? petNames[pet.name] : ['']).map((petName, index) => (
-                    <View key={index} style={styles.nameRow}>
-                      {index === 0 && <Text style={styles.nameLabel}>{s.petNameLabel}</Text>}
-                      <TextInput
-                        value={petName}
-                        onChangeText={(text) => setPetNameAt(pet.name, index, text)}
-                        placeholder={s.petNamePlaceholder}
-                        placeholderTextColor={colors.forestSoft}
-                        style={[styles.nameInput, index > 0 && styles.nameInputIndented]}
-                      />
-                      {(petNames[pet.name]?.length || 0) > 1 && (
-                        <Pressable hitSlop={8} onPress={() => removePetNameAt(pet.name, index)}>
-                          <Text style={styles.foodRemoveText}>✕</Text>
-                        </Pressable>
-                      )}
-                    </View>
-                  ))}
-                  <Pressable style={styles.addNameButton} onPress={() => addPetName(pet.name)}>
-                    <Text style={styles.addNameButtonText}>{s.petNameAdd}</Text>
-                  </Pressable>
-
                   <Text style={styles.mutedText}>{s.randomTraits}</Text>
 
-                  <View style={styles.bondBox}>
-                    <Text style={styles.bondBoxLabel}>{s.friendshipLevel}</Text>
-                    <LevelStepper value={bonds[pet.name] || 0} max={15} onSet={(n) => setBond(pet.name, n)} />
-                  </View>
-
-                  <Pressable
-                    style={styles.foodToggleRow}
-                    onPress={() => setActionsOpenName(actionsOpenName === pet.name ? null : pet.name)}>
-                    <Text style={styles.actionsLabel}>{s.trainedActions}</Text>
-                    <View style={styles.foodToggleRight}>
-                      <Text style={styles.foodCountText}>{s.feedingCount(petActions.length)}</Text>
-                      <Text style={styles.chevron}>{actionsOpenName === pet.name ? '⌄' : '›'}</Text>
-                    </View>
-                  </Pressable>
-
-                  {actionsOpenName === pet.name && (
-                    <View style={styles.actionsList}>
-                      {petActions.map((action) => {
-                        const mapKey = `${pet.name}::${action.key}`;
-                        return (
-                          <View key={action.key} style={styles.actionRow}>
-                            <Text style={styles.actionLabel} numberOfLines={1}>
-                              {action.label}
-                            </Text>
-                            <StarRow value={actions[mapKey] || 0} onSet={(n) => setAction(pet.name, action.key, n)} />
-                          </View>
-                        );
-                      })}
-                    </View>
-                  )}
-
-                  <Pressable
-                    style={styles.foodToggleRow}
-                    onPress={() => {
-                      setFoodOpenName(foodOpenName === pet.name ? null : pet.name);
-                      setFoodInput('');
-                      setExpandedCategory(null);
-                    }}>
-                    <Text style={styles.actionsLabel}>{s.feedingList}</Text>
-                    <View style={styles.foodToggleRight}>
-                      <Text style={styles.foodCountText}>{s.feedingCount((feeding[pet.name] || []).length)}</Text>
-                      <Text style={styles.chevron}>{foodOpenName === pet.name ? '⌄' : '›'}</Text>
-                    </View>
-                  </Pressable>
-
-                  {foodOpenName === pet.name && (
-                    <View style={styles.foodSection}>
-                      <Text style={styles.mutedText}>{s.feedingHint}</Text>
-
-                      <View style={styles.foodAddRow}>
+                  {defaultSlots(pet.name).map((slot, slotIndex) => (
+                    <View key={slot.id} style={[styles.petSlotBox, slotIndex > 0 && styles.petSlotBoxSpaced]}>
+                      <View style={styles.nameRow}>
+                        <Text style={styles.nameLabel}>{s.petNameLabel}</Text>
                         <TextInput
-                          value={foodInput}
-                          onChangeText={setFoodInput}
-                          onSubmitEditing={() => addFeedingEntry(pet.name)}
-                          placeholder={s.feedingPlaceholder}
+                          value={slot.name}
+                          onChangeText={(text) => setPetNameAt(pet.name, slot.id, text)}
+                          placeholder={s.petNamePlaceholder}
                           placeholderTextColor={colors.forestSoft}
-                          style={styles.foodInput}
+                          style={styles.nameInput}
                         />
-                        <Pressable style={styles.foodAddButton} onPress={() => addFeedingEntry(pet.name)}>
-                          <Text style={styles.foodAddButtonText}>{s.feedingAdd}</Text>
-                        </Pressable>
+                        {defaultSlots(pet.name).length > 1 && (
+                          <Pressable hitSlop={8} onPress={() => removePetNameAt(pet.name, slot.id)}>
+                            <Text style={styles.foodRemoveText}>✕</Text>
+                          </Pressable>
+                        )}
                       </View>
 
-                      {(feeding[pet.name] || []).length === 0 ? (
-                        <Text style={styles.mutedText}>{s.feedingEmpty}</Text>
-                      ) : (
+                      <View style={styles.bondBox}>
+                        <Text style={styles.bondBoxLabel}>{s.friendshipLevel}</Text>
+                        <LevelStepper value={bonds[slot.id] || 0} max={15} onSet={(n) => setBond(slot.id, n)} />
+                      </View>
+
+                      <Pressable
+                        style={styles.foodToggleRow}
+                        onPress={() => setActionsOpenId(actionsOpenId === slot.id ? null : slot.id)}>
+                        <Text style={styles.actionsLabel}>{s.trainedActions}</Text>
+                        <View style={styles.foodToggleRight}>
+                          <Text style={styles.foodCountText}>{s.feedingCount(petActions.length)}</Text>
+                          <Text style={styles.chevron}>{actionsOpenId === slot.id ? '⌄' : '›'}</Text>
+                        </View>
+                      </Pressable>
+
+                      {actionsOpenId === slot.id && (
                         <View style={styles.actionsList}>
-                          {(feeding[pet.name] || []).map((entry, index) => (
-                            <View key={`${entry.text}-${index}`} style={styles.foodRow}>
-                              <Pressable hitSlop={8} onPress={() => toggleFeedingFavorite(pet.name, index)}>
-                                <Text style={styles.heartIcon}>{entry.favorite ? '❤️' : '🤍'}</Text>
-                              </Pressable>
-                              <Pressable hitSlop={8} onPress={() => toggleFeedingDisliked(pet.name, index)}>
-                                <Text style={[styles.crossIcon, entry.disliked && styles.crossIconActive]}>✕</Text>
-                              </Pressable>
-                              <Text style={styles.foodLabel} numberOfLines={1}>
-                                {entry.text}
-                              </Text>
-                              <Pressable hitSlop={8} onPress={() => removeFeedingEntry(pet.name, index)}>
-                                <Text style={styles.foodRemoveText}>✕</Text>
-                              </Pressable>
-                            </View>
-                          ))}
+                          {petActions.map((action) => {
+                            const mapKey = `${slot.id}::${action.key}`;
+                            return (
+                              <View key={action.key} style={styles.actionRow}>
+                                <Text style={styles.actionLabel} numberOfLines={1}>
+                                  {action.label}
+                                </Text>
+                                <StarRow value={actions[mapKey] || 0} onSet={(n) => setAction(slot.id, action.key, n)} />
+                              </View>
+                            );
+                          })}
                         </View>
                       )}
 
-                      <Text style={[styles.mutedText, styles.triedIntro]}>{s.triedHint}</Text>
+                      <Pressable
+                        style={styles.foodToggleRow}
+                        onPress={() => {
+                          setFoodOpenId(foodOpenId === slot.id ? null : slot.id);
+                          setFoodInput('');
+                          setExpandedCategory(null);
+                        }}>
+                        <Text style={styles.actionsLabel}>{s.feedingList}</Text>
+                        <View style={styles.foodToggleRight}>
+                          <Text style={styles.foodCountText}>{s.feedingCount((feeding[slot.id] || []).length)}</Text>
+                          <Text style={styles.chevron}>{foodOpenId === slot.id ? '⌄' : '›'}</Text>
+                        </View>
+                      </Pressable>
 
-                      {TRIED_ITEMS.map((category) => {
-                        const isCategoryOpen = expandedCategory === category.label;
-                        return (
-                          <View key={category.label}>
-                            <Pressable
-                              style={styles.foodToggleRow}
-                              onPress={() => setExpandedCategory(isCategoryOpen ? null : category.label)}>
-                              <Text style={styles.triedToggleText}>{category.label}</Text>
-                              <View style={styles.foodToggleRight}>
-                                <Text style={styles.foodCountText}>{s.feedingCount(category.items.length)}</Text>
-                                <Text style={styles.chevron}>{isCategoryOpen ? '⌄' : '›'}</Text>
-                              </View>
+                      {foodOpenId === slot.id && (
+                        <View style={styles.foodSection}>
+                          <Text style={styles.mutedText}>{s.feedingHint}</Text>
+
+                          <View style={styles.foodAddRow}>
+                            <TextInput
+                              value={foodInput}
+                              onChangeText={setFoodInput}
+                              onSubmitEditing={() => addFeedingEntry(slot.id)}
+                              placeholder={s.feedingPlaceholder}
+                              placeholderTextColor={colors.forestSoft}
+                              style={styles.foodInput}
+                            />
+                            <Pressable style={styles.foodAddButton} onPress={() => addFeedingEntry(slot.id)}>
+                              <Text style={styles.foodAddButtonText}>{s.feedingAdd}</Text>
                             </Pressable>
-
-                            {isCategoryOpen && (
-                              <View style={styles.triedSection}>
-                                {category.items.map((food) => {
-                                  const tried = (triedDishes[pet.name] || []).includes(food.name);
-                                  return (
-                                    <Pressable
-                                      key={food.name}
-                                      style={styles.triedRow}
-                                      onPress={() => toggleTriedDish(pet.name, food.name)}>
-                                      <View style={[styles.checkbox, tried && styles.checkboxActive]}>
-                                        {tried && <Text style={styles.checkmark}>✓</Text>}
-                                      </View>
-                                      <Text style={styles.triedLabel} numberOfLines={1}>
-                                        {food.emoji} {food.name}
-                                      </Text>
-                                    </Pressable>
-                                  );
-                                })}
-                              </View>
-                            )}
                           </View>
-                        );
-                      })}
+
+                          {(feeding[slot.id] || []).length === 0 ? (
+                            <Text style={styles.mutedText}>{s.feedingEmpty}</Text>
+                          ) : (
+                            <View style={styles.actionsList}>
+                              {(feeding[slot.id] || []).map((entry, index) => (
+                                <View key={`${entry.text}-${index}`} style={styles.foodRow}>
+                                  <Pressable hitSlop={8} onPress={() => toggleFeedingFavorite(slot.id, index)}>
+                                    <Text style={styles.heartIcon}>{entry.favorite ? '❤️' : '🤍'}</Text>
+                                  </Pressable>
+                                  <Pressable hitSlop={8} onPress={() => toggleFeedingDisliked(slot.id, index)}>
+                                    <Text style={[styles.crossIcon, entry.disliked && styles.crossIconActive]}>✕</Text>
+                                  </Pressable>
+                                  <Text style={styles.foodLabel} numberOfLines={1}>
+                                    {entry.text}
+                                  </Text>
+                                  <Pressable hitSlop={8} onPress={() => removeFeedingEntry(slot.id, index)}>
+                                    <Text style={styles.foodRemoveText}>✕</Text>
+                                  </Pressable>
+                                </View>
+                              ))}
+                            </View>
+                          )}
+
+                          <Text style={[styles.mutedText, styles.triedIntro]}>{s.triedHint}</Text>
+
+                          {TRIED_ITEMS.map((category) => {
+                            const isCategoryOpen = expandedCategory === `${slot.id}::${category.label}`;
+                            return (
+                              <View key={category.label}>
+                                <Pressable
+                                  style={styles.foodToggleRow}
+                                  onPress={() => setExpandedCategory(isCategoryOpen ? null : `${slot.id}::${category.label}`)}>
+                                  <Text style={styles.triedToggleText}>{category.label}</Text>
+                                  <View style={styles.foodToggleRight}>
+                                    <Text style={styles.foodCountText}>{s.feedingCount(category.items.length)}</Text>
+                                    <Text style={styles.chevron}>{isCategoryOpen ? '⌄' : '›'}</Text>
+                                  </View>
+                                </Pressable>
+
+                                {isCategoryOpen && (
+                                  <View style={styles.triedSection}>
+                                    {category.items.map((food) => {
+                                      const tried = (triedDishes[slot.id] || []).includes(food.name);
+                                      return (
+                                        <Pressable
+                                          key={food.name}
+                                          style={styles.triedRow}
+                                          onPress={() => toggleTriedDish(slot.id, food.name)}>
+                                          <View style={[styles.checkbox, tried && styles.checkboxActive]}>
+                                            {tried && <Text style={styles.checkmark}>✓</Text>}
+                                          </View>
+                                          <Text style={styles.triedLabel} numberOfLines={1}>
+                                            {food.emoji} {food.name}
+                                          </Text>
+                                        </Pressable>
+                                      );
+                                    })}
+                                  </View>
+                                )}
+                              </View>
+                            );
+                          })}
+                        </View>
+                      )}
                     </View>
-                  )}
+                  ))}
+
+                  <Pressable style={styles.addNameButton} onPress={() => addPetName(pet.name)}>
+                    <Text style={styles.addNameButtonText}>{s.petNameAdd}</Text>
+                  </Pressable>
                 </View>
               )}
             </View>
@@ -695,11 +806,12 @@ function makeStyles(c: ThemeColors) {
     crossIconActive: { color: c.coralDark },
     foodLabel: { flex: 1, fontSize: 12, color: c.forest },
     foodRemoveText: { fontSize: 13, color: c.forestSoft },
+    petSlotBox: { marginTop: 4 },
+    petSlotBoxSpaced: { marginTop: 14, paddingTop: 14, borderTopWidth: 1, borderTopColor: c.line },
     nameRow: { flexDirection: 'row', alignItems: 'center', gap: 8, marginBottom: 10 },
     nameLabel: { fontSize: 12, fontWeight: '700', color: c.forest, width: 40 },
     nameInput: { flex: 1, borderWidth: 1, borderColor: c.line, borderRadius: 10, paddingHorizontal: 10, paddingVertical: 7, fontSize: 13, color: c.forest, backgroundColor: c.card },
-    nameInputIndented: { marginLeft: 48 },
-    addNameButton: { alignSelf: 'flex-start', marginBottom: 10 },
+    addNameButton: { alignSelf: 'flex-start', marginTop: 10 },
     addNameButtonText: { fontSize: 12, fontWeight: '700', color: c.coral },
     triedToggleText: { fontSize: 12, fontWeight: '700', color: c.forest },
     triedIntro: { marginTop: 10 },

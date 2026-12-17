@@ -2,6 +2,18 @@
 
 Doel van dit bestand: een nieuwe Claude-chat kan dit lezen om snel te snappen wat er al is gebouwd, welke keuzes zijn gemaakt, en wat er nog open staat. Voeg bij een volgende sessie een nieuwe sectie bovenaan toe (nieuwste eerst).
 
+## 2026-12-17 — Dog & Cat Moments: vriendschap/acties/voeding nu per individueel dier i.p.v. per ras
+
+Gebruiker had meerdere katten/honden van hetzelfde ras (bv. 2x Siamees) en kon ze al apart benoemen via "+ Nog een naam", maar vriendschapsniveau, getrainde acties en voedingslijst werden gedeeld door alle dieren van dat ras — vroeg om dat per dier te scheiden.
+
+**Databasewijziging** (`src/app/huisdieren.tsx`): `petNames` ging van `Record<string, string[]>` (namen zonder eigen identiteit) naar `Record<string, PetSlot[]>` met `PetSlot = { id: string; name: string }`. Vriendschap (`bonds`), acties (`actions`), voedingslijst (`feeding`) en geprobeerde items (`triedDishes`) zijn nu gesleuteld op dat stabiele `id` i.p.v. op de rasnaam. **Belangrijk**: een stabiel ID per dier (niet de array-index) is noodzakelijk — bij array-index-gebaseerde sleutels zou het verwijderen van dier 1 uit een lijst van 3 de opgeslagen data van dier 2 en 3 laten "opschuiven" naar de verkeerde dieren.
+
+**Migratie van bestaande data** (`migratePetState`): bestaande gebruikers hadden ofwel het oudste formaat (1 naam-string per ras) of het tussenformaat (naam-array zonder IDs), met vriendschap/acties/voeding/geprobeerd nog steeds per ras opgeslagen. Het eerste dier van elk ras krijgt een voorspelbaar `${ras}::legacy0`-ID, en alle bestaande per-ras-data verhuist daar automatisch naartoe bij de eerstvolgende keer laden — geverifieerd met een Playwright-test die oude-formaat-data in `localStorage` zette en bevestigde dat naam, vriendschapsniveau (7/15), getrainde acties (specifieke sterwaarden per actie) en voedingslijst (incl. favoriet-vinkje) allemaal correct overkwamen. Oude per-ras-sleutels worden niet actief opgeruimd (onschadelijke restjes in de opslag).
+
+**Nieuw dier toevoegen**: "+ Nog een naam" voegt nu een volledig nieuw blok toe (naam + vriendschapsniveau + getrainde acties + voedingslijst, met een scheidingslijn tussen dieren) i.p.v. alleen een extra naam-invoerveld. Dier verwijderen ruimt ook de bijbehorende vriendschap/acties/voeding/geprobeerd-data voor dat specifieke dier op. De rasnaam-header toont het hoogste vriendschapsniveau onder alle dieren van dat ras (`breedMaxBond`).
+
+Branch: `claude/per-pet-progress-tracking`. Getest via Playwright: migratie van oude data (zie boven) en onafhankelijkheid van een 2e dier (vriendschapsniveau van dier 2 omhoog zetten liet dier 1's niveau ongemoeid).
+
 ## 2026-12-17 — Katten (25/25) artwork — eerste keer met ECHTE FOTO's i.p.v. AI-illustraties
 
 Eerste catalogus deze sessie met **fotorealistische** Gemini-afbeeldingen (echte kattenrassen-foto's op witte achtergrond) i.p.v. de getekende/geïllustreerde stijl van eerdere catalogi. Pipeline bleek identiek bruikbaar, met twee punten van aandacht:
