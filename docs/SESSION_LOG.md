@@ -2,6 +2,18 @@
 
 Doel van dit bestand: een nieuwe Claude-chat kan dit lezen om snel te snappen wat er al is gebouwd, welke keuzes zijn gemaakt, en wat er nog open staat. Voeg bij een volgende sessie een nieuwe sectie bovenaan toe (nieuwste eerst).
 
+## 2026-12-17 — Katten (25/25) artwork — eerste keer met ECHTE FOTO's i.p.v. AI-illustraties
+
+Eerste catalogus deze sessie met **fotorealistische** Gemini-afbeeldingen (echte kattenrassen-foto's op witte achtergrond) i.p.v. de getekende/geïllustreerde stijl van eerdere catalogi. Pipeline bleek identiek bruikbaar, met twee punten van aandacht:
+
+- **Stuck floodfill kwam veel vaker voor dan bij illustraties**: 7 van de 9 katten in de eerste batch liepen vast op de standaard fuzz=10% (opaciteit ~0,80, tekstlabel zichtbaar doorheen). Waarschijnlijke oorzaak: foto's hebben meer natuurlijke kleurvariatie/ruis in de "witte" achtergrond dan een vlakke illustratie-achtergrond, waardoor fuzz=10% vaker net niet genoeg is. **Nieuwe aanpak voor foto-catalogi**: start meteen met pad=8 (ipv 14) + fuzz=15% als eerste poging i.p.v. de oude standaard pad=14/fuzz=10%, en reprocess pas omlaag als dat ergens tóch te veel wegvreet.
+- **Witte/bleke katten (White Cat, Piebald Cat, Panda Cat, Silver British Shorthair, Cow Cat, Silver Shaded Cat, White Tabby) werden op fuzz=15% zichtbaar aangevreten** (stukken wit vacht verdwenen, exact het patroon van de witte-bloemblaadjes-valkuil) — opgelost met de bestaande `subject_mask_alpha.py`/`flower_pipeline.sh`-methode (largest-connected-component i.p.v. corner-floodfill). Voor White Tabby moest de grens-marge (border-clear) van `flower_pipeline.sh` opgehoogd worden van 16 naar 24, omdat bij de grotere pad=14-crop (nodig om niet tegen het tekstlabel te botsen bij deze brede foto) het dunne kaderlijntje verder van de rand af staat dan bij de eerdere kleinere pad=8-crops.
+- **Vuistregel bevestigd voor foto-catalogi**: visueel beoordelen of een dier "overwegend wit/lichtgekleurd vacht" heeft is vooraf al een sterke voorspeller van welke aanpak nodig is — bij twijfel gewoon meteen met de blob-mask-methode beginnen i.p.v. eerst fuzz-escalatie te proberen en pas bij zichtbare schade om te schakelen.
+
+`src/data/cats.ts` kreeg een `image?`-veld (patroon zoals overal elders); `src/data/dogs.ts` kreeg hetzelfde veld alvast mee (nog ongevuld) omdat `huisdieren.tsx` beide typen door elkaar rendert in één `(CatItem | DogItem)[]`-lijst — zodra de hondenfoto's binnenkomen is alleen een `DOG_IMAGES`-lookup + de `image:`-regel in `useDogs()` nog nodig, de render-kant (`huisdieren.tsx`) is al klaar.
+
+Branch: `claude/cat-artwork-icons`. Alle 25 katten geverifieerd met de 3 automatische checks + volledige visuele montage (licht én donker) + live app via Playwright (volledige lijst gescrolld).
+
 ## 2026-12-17 — Puzzels/Boeken/CD's: layout omgezet naar de Badges-stijl (geen eigen illustraties gepland)
 
 Gebruiker gaf aan dat Puzzels (134), Boeken (40) en CD's (20) — in tegenstelling tot de dieren/planten/schelpen-catalogi hierboven — **geen** eigen AI-illustraties krijgen (te veel items, te generiek/abstract van aard voor een zinvolle Gemini-prompt). Ze vroeg om deze catalogus daarom visueel te laten aansluiten bij hoe `badges.tsx` zijn items toont (enkele-kolom lijst: icoon-badge + naam op één rij, i.p.v. de eerdere 2-koloms grid-kaarten), zodat het emoji-only karakter niet als "nog niet afgemaakt" oogt.
