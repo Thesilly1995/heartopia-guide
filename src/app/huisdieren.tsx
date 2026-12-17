@@ -1,6 +1,6 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useEffect, useMemo, useState } from 'react';
-import { FlatList, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
+import { FlatList, Image, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { HobbyLevelBox } from '@/components/heartopia/hobby-level-box';
@@ -476,7 +476,11 @@ export default function HuisdierenScreen() {
             <View style={styles.card}>
               <Pressable style={styles.cardHeader} onPress={() => setOpenName(isOpen ? null : pet.name)}>
                 <View style={styles.emojiBadge}>
-                  <Text style={styles.emoji}>{pet.emoji}</Text>
+                  {pet.image ? (
+                    <Image source={pet.image} style={styles.emojiImage} resizeMode="contain" />
+                  ) : (
+                    <Text style={styles.emoji}>{pet.emoji}</Text>
+                  )}
                 </View>
                 <View style={styles.cardText}>
                   <Text style={styles.cardTitle} numberOfLines={1}>
@@ -664,6 +668,7 @@ function makeStyles(c: ThemeColors) {
     cardHeader: { flexDirection: 'row', alignItems: 'center', gap: 12, padding: 14 },
     emojiBadge: { width: 44, height: 44, borderRadius: 22, backgroundColor: c.iconBg, alignItems: 'center', justifyContent: 'center' },
     emoji: { fontSize: 20 },
+    emojiImage: { width: 34, height: 34 },
     cardText: { flex: 1 },
     cardTitle: { fontSize: 16, fontWeight: '600', color: c.forest },
     bondText: { fontSize: 12, fontWeight: '700', color: c.yellow, marginTop: 2 },

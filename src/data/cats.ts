@@ -1,10 +1,13 @@
 import { useMemo } from 'react';
+import type { ImageSourcePropType } from 'react-native';
 
 import { useLanguage } from '@/hooks/use-language';
 
 export interface CatItem {
   name: string;
   emoji: string;
+  /** Eigen illustratie i.p.v. het emoji-icoon, zie CAT_IMAGES hieronder. */
+  image?: ImageSourcePropType;
 }
 
 interface CatRaw {
@@ -45,6 +48,34 @@ const CATS_RAW: CatRaw[] = [
   { nameNl: "Oranje & Witte Kat", nameEn: "Orange & White Cat", nameEs: "Gato Naranja y Blanco", namePt: "Gato Laranja e Branco", nameFr: "Chat orange et blanc", nameDe: "Orange-weiße Katze", emoji: "🐱" },
 ];
 
+const CAT_IMAGES: Record<string, ImageSourcePropType> = {
+  Siamese: require('@/assets/images/cats/siamese.png'),
+  'Blue Cat': require('@/assets/images/cats/blue-cat.png'),
+  'Black Cat': require('@/assets/images/cats/black-cat.png'),
+  'White Cat': require('@/assets/images/cats/white-cat.png'),
+  'Raccoon Cat': require('@/assets/images/cats/raccoon-cat.png'),
+  'Silver Tabby': require('@/assets/images/cats/silver-tabby.png'),
+  'Orange Tabby': require('@/assets/images/cats/orange-tabby.png'),
+  'Brown Tabby': require('@/assets/images/cats/brown-tabby.png'),
+  Calico: require('@/assets/images/cats/calico.png'),
+  'Piebald Cat': require('@/assets/images/cats/piebald-cat.png'),
+  'Panda Cat': require('@/assets/images/cats/panda-cat.png'),
+  'Golden Spotted Cat': require('@/assets/images/cats/golden-spotted-cat.png'),
+  'Tortoiseshell Cat': require('@/assets/images/cats/tortoiseshell-cat.png'),
+  'Tuxedo Cat': require('@/assets/images/cats/tuxedo-cat.png'),
+  'Golden British Shorthair': require('@/assets/images/cats/golden-british-shorthair.png'),
+  'Silver British Shorthair': require('@/assets/images/cats/silver-british-shorthair.png'),
+  'Classic Silver Spotted Cat': require('@/assets/images/cats/classic-silver-spotted-cat.png'),
+  'Golden Leopard Cat': require('@/assets/images/cats/golden-leopard-cat.png'),
+  'Cow Cat': require('@/assets/images/cats/cow-cat.png'),
+  'Silver Shaded Cat': require('@/assets/images/cats/silver-shaded-cat.png'),
+  'Orange Mackerel Tabby': require('@/assets/images/cats/orange-mackerel-tabby.png'),
+  'Grey Mackerel Tabby': require('@/assets/images/cats/grey-mackerel-tabby.png'),
+  'Golden Shaded': require('@/assets/images/cats/golden-shaded.png'),
+  'White Tabby': require('@/assets/images/cats/white-tabby.png'),
+  'Orange & White Cat': require('@/assets/images/cats/orange-white-cat.png'),
+};
+
 export function useCats(): CatItem[] {
   const { language } = useLanguage();
   return useMemo(
@@ -52,6 +83,7 @@ export function useCats(): CatItem[] {
       CATS_RAW.map((r) => ({
         name: language === 'es' ? r.nameEs : language === 'pt' ? r.namePt : language === 'fr' ? r.nameFr : language === 'de' ? r.nameDe : language === 'en' ? r.nameEn : r.nameNl,
         emoji: r.emoji,
+        image: CAT_IMAGES[r.nameEn],
       })),
     [language]
   );
