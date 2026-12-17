@@ -2,6 +2,20 @@
 
 Doel van dit bestand: een nieuwe Claude-chat kan dit lezen om snel te snappen wat er al is gebouwd, welke keuzes zijn gemaakt, en wat er nog open staat. Voeg bij een volgende sessie een nieuwe sectie bovenaan toe (nieuwste eerst).
 
+## 2026-12-17 — Hobby-lijsten: exact niveau-filter + aparte "sorteer op level" optie (reactie op community-feedback)
+
+Feedback uit de app: *"could you at least add a sorting feature in the hobbies that list them by level/unlock order... the level filters are labeled like '3⭐+' [so] whatever level you choose also shows everything after that level, which kinda defeats the reason why I was trying to filter by that specific level"*. Gold voor Vissen/Insecten/Vogels/Gewassen/Bloemen/beeldhouwwerken via het gedeelde `HobbyListScreen`-component.
+
+**Niveau-filter werd exact i.p.v. "en hoger"** (`src/components/heartopia/hobby-list-screen.tsx`): `maxLevel`/`>=`-filter vervangen door `levelFilter`/`===`-filter (chip-label `Lv.X` i.p.v. `Lv.X+`). De vaste chipset `[1,3,5,7,9]` (sloot oneven-overgeslagen niveaus zoals 2, 4, 6... stilzwijgend uit) is vervangen door een dynamisch berekende `LEVEL_FILTERS` op basis van de daadwerkelijk voorkomende niveaus in die subtab — elk niveau is nu filterbaar en er wordt nooit een leeg filter getoond.
+
+**Losse "Op level sorteren"-optie toegevoegd**, naast de bestaande "A-Z sorteren" (beide nu mutually exclusive via nieuwe `sortMode: 'default' | 'az' | 'level'` state, was een losse boolean `sortAz`). Data-arrays bleken niet altijd al oplopend naar niveau geordend (bv. `crops.ts` heeft Pompoen (level 1) achteraan) — vandaar een expliciete sorteerfunctie i.p.v. vertrouwen op de volgorde in de brondata.
+
+**Bug gevonden tijdens het testen** (niet veroorzaakt door bovenstaande wijziging zelf, maar erdoor aan het licht gekomen): `keyExtractor={(item) => item.name}` in de FlatList gaf problemen zodra de sorteervolgorde verandert, omdat twee verschillende insecten ("Asian Lady Beetle" lvl 5 en "Greater Asian Lady Beetle" lvl 11) toevallig dezelfde Nederlandse naam delen ("Aziatisch Lieveheersbeestje") — FlatList's keyExtractor gebruikte alleen de (niet-unieke) naam, waardoor na het wisselen van sorteervolgorde één item op een verkeerde positie bleef hangen. Dit was onzichtbaar zolang de lijst altijd in vaste volgorde werd getoond, maar werd meteen zichtbaar met deze nieuwe sorteerfunctie. Fix: `keyExtractor={(item, index) => \`${item.name}-${item.level}-${index}\`}` — geen wijziging aan de spelgegevens nodig, beide insecten zijn legitiem verschillend (andere rarity/level/vindplek), alleen de NL-vertaling van hun naam valt toevallig samen.
+
+Backward-compat: opgeslagen filters lezen oude sleutelnamen (`maxLevel`, `sortAz`) nog in als fallback bij het laden, zodat bestaande gebruikers geen filters "verliezen" bij het updaten. Getest via Playwright op `/insecten`: exact-match filter (Lv.3 toont alleen de 7 Lv.3-insecten, niet alles vanaf 3), oplopend sorteren op niveau (volledige lijst 1→14 correct, inclusief de twee gelijknamige insecten), en A-Z deactiveert automatisch "Op level sorteren" en vice versa.
+
+Branch: `claude/level-sort-and-exact-filter`.
+
 ## 2026-12-17 — Dog & Cat Moments: vriendschap/acties/voeding nu per individueel dier i.p.v. per ras
 
 Gebruiker had meerdere katten/honden van hetzelfde ras (bv. 2x Siamees) en kon ze al apart benoemen via "+ Nog een naam", maar vriendschapsniveau, getrainde acties en voedingslijst werden gedeeld door alle dieren van dat ras — vroeg om dat per dier te scheiden.

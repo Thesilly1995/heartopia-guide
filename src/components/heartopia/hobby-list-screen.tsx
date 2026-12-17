@@ -54,9 +54,9 @@ export interface HobbySubTab {
   imageContent?: { image: ImageSourcePropType; aspectRatio: number; premiumLocked?: boolean };
 }
 
-const LEVEL_FILTERS = ['Alle', 1, 3, 5, 7, 9] as const;
 const PROGRESS_FILTERS = ['all', 'undiscovered', 'notFiveStar', 1, 2, 3, 4, 5, 'noMastery'] as const;
 type ProgressFilter = (typeof PROGRESS_FILTERS)[number];
+type SortMode = 'default' | 'az' | 'level';
 
 const WEATHER_WORDS = {
   nl: ['Zonnig', 'Regen', 'Regenboog'],
@@ -82,6 +82,7 @@ const STRINGS = {
     itemsInGuide: (n: number) => `${n} items in deze gids`,
     searchPlaceholder: 'Zoeken op naam...',
     sortAz: '🔤 A-Z sorteren',
+    sortByLevel: '🔢 Op level sorteren',
     all: 'Alle',
     allWeather: 'Alle weer',
     allTime: 'Alle tijdstippen',
@@ -112,6 +113,7 @@ const STRINGS = {
     itemsInGuide: (n: number) => `${n} items in this guide`,
     searchPlaceholder: 'Search by name...',
     sortAz: '🔤 Sort A-Z',
+    sortByLevel: '🔢 Sort by level',
     all: 'All',
     allWeather: 'All weather',
     allTime: 'All times',
@@ -142,6 +144,7 @@ const STRINGS = {
     itemsInGuide: (n: number) => `${n} elementos en esta guía`,
     searchPlaceholder: 'Buscar por nombre...',
     sortAz: '🔤 Ordenar A-Z',
+    sortByLevel: '🔢 Ordenar por nivel',
     all: 'Todos',
     allWeather: 'Todo el clima',
     allTime: 'Todos los horarios',
@@ -172,6 +175,7 @@ const STRINGS = {
     itemsInGuide: (n: number) => `${n} itens neste guia`,
     searchPlaceholder: 'Buscar por nome...',
     sortAz: '🔤 Ordenar A-Z',
+    sortByLevel: '🔢 Ordenar por nível',
     all: 'Todos',
     allWeather: 'Todo o clima',
     allTime: 'Todos os horários',
@@ -202,6 +206,7 @@ const STRINGS = {
     itemsInGuide: (n: number) => `${n} éléments dans ce guide`,
     searchPlaceholder: 'Rechercher par nom...',
     sortAz: '🔤 Trier A-Z',
+    sortByLevel: '🔢 Trier par niveau',
     all: 'Tous',
     allWeather: 'Toute météo',
     allTime: 'Tous les horaires',
@@ -232,6 +237,7 @@ const STRINGS = {
     itemsInGuide: (n: number) => `${n} Einträge in diesem Guide`,
     searchPlaceholder: 'Nach Namen suchen...',
     sortAz: '🔤 A-Z sortieren',
+    sortByLevel: '🔢 Nach Level sortieren',
     all: 'Alle',
     allWeather: 'Alles Wetter',
     allTime: 'Alle Zeiten',
@@ -294,7 +300,8 @@ export function HobbyListScreen({
 
   const [openName, setOpenName] = useState<string | null>(null);
   const [query, setQuery] = useState('');
-  const [maxLevel, setMaxLevel] = useState<number>(99);
+  /** 99 = geen niveau-filter; anders een exacte match op `item.level` (niet "en hoger"). */
+  const [levelFilter, setLevelFilter] = useState<number>(99);
   // Index i.p.v. de vertaalde tekst zelf, zodat de keuze geldig blijft (en
   // opgeslagen kan worden) ongeacht taalwissels — 'Alle' is -1.
   const [weatherIndex, setWeatherIndex] = useState<number>(-1);
@@ -302,7 +309,7 @@ export function HobbyListScreen({
   const [spotFilter, setSpotFilter] = useState<string>('Alle');
   const [spotExpanded, setSpotExpanded] = useState(false);
   const [progressFilter, setProgressFilter] = useState<ProgressFilter>('all');
-  const [sortAz, setSortAz] = useState(false);
+  const [sortMode, setSortMode] = useState<SortMode>('default');
   const [activeSub, setActiveSub] = useState<string>(subTabs?.[0]?.key ?? '');
   const [stars, setStars] = useState<Record<string, number>>({});
   const [mastery, setMastery] = useState<Record<string, boolean>>({});
@@ -325,6 +332,11 @@ export function HobbyListScreen({
     const unique = Array.from(new Set(activeItems.map((item) => item.spot).filter((spot): spot is string => !!spot)));
     return ['Alle', ...unique.sort((a, b) => a.localeCompare(b))];
   }, [activeItems, hasSpot]);
+  /** Alle niveaus die daadwerkelijk voorkomen in déze subtab — i.p.v. een vaste lijst, zodat elk niveau filterbaar is en er nooit een leeg filter getoond wordt. */
+  const LEVEL_FILTERS = useMemo(
+    () => ['Alle', ...Array.from(new Set(activeItems.map((item) => item.level))).sort((a, b) => a - b)] as const,
+    [activeItems]
+  );
   const activeStorageKey = subTabs ? `${storageKey}:${activeSub}` : storageKey;
   const subLevelsStorageKey = `heartopia:${storageKey}:niveaus`;
 
@@ -365,12 +377,14 @@ export function HobbyListScreen({
         setStars(starsRaw ? JSON.parse(starsRaw) : {});
         setMastery(masteryRaw ? JSON.parse(masteryRaw) : {});
         const f = filtersRaw ? JSON.parse(filtersRaw) : null;
-        setMaxLevel(f?.maxLevel ?? 99);
+        // "maxLevel" was de oude sleutelnaam (uit de tijd dat dit een "X en hoger"-filter was i.p.v. een exacte match).
+        setLevelFilter(f?.levelFilter ?? f?.maxLevel ?? 99);
         setProgressFilter(f?.progressFilter ?? 'all');
         setWeatherIndex(f?.weatherIndex ?? -1);
         setTimeIndex(f?.timeIndex ?? -1);
         setSpotFilter(f?.spotFilter ?? 'Alle');
-        setSortAz(f?.sortAz ?? false);
+        // "sortAz" was de oude sleutelnaam van vóór de "op level sorteren"-optie.
+        setSortMode(f?.sortMode ?? (f?.sortAz ? 'az' : 'default'));
       } catch {
         setStars({});
         setMastery({});
@@ -383,11 +397,11 @@ export function HobbyListScreen({
     if (hydratedKeyRef.current !== activeStorageKey) return;
     AsyncStorage.setItem(
       filtersStorageKey,
-      JSON.stringify({ maxLevel, progressFilter, weatherIndex, timeIndex, spotFilter, sortAz })
+      JSON.stringify({ levelFilter, progressFilter, weatherIndex, timeIndex, spotFilter, sortMode })
     ).catch(() => {
       // opslaan mislukt, lokale state blijft zichtbaar tot een herstart
     });
-  }, [activeStorageKey, filtersStorageKey, maxLevel, progressFilter, weatherIndex, timeIndex, spotFilter, sortAz]);
+  }, [activeStorageKey, filtersStorageKey, levelFilter, progressFilter, weatherIndex, timeIndex, spotFilter, sortMode]);
 
   const setItemStar = async (name: string, value: number) => {
     const current = stars[name] ?? 0;
@@ -414,7 +428,7 @@ export function HobbyListScreen({
   const visibleItems = useMemo(() => {
     let filtered = activeItems
       .filter((item) => item.name.toLowerCase().includes(query.toLowerCase()))
-      .filter((item) => maxLevel === 99 || item.level >= maxLevel);
+      .filter((item) => levelFilter === 99 || item.level === levelFilter);
 
     if (spotFilter !== 'Alle') {
       filtered = filtered.filter((item) => item.spot === spotFilter);
@@ -445,12 +459,14 @@ export function HobbyListScreen({
       });
     }
 
-    if (sortAz) {
+    if (sortMode === 'az') {
       filtered = [...filtered].sort((a, b) => a.name.localeCompare(b.name));
+    } else if (sortMode === 'level') {
+      filtered = [...filtered].sort((a, b) => a.level - b.level);
     }
 
     return filtered;
-  }, [activeItems, query, maxLevel, weatherFilter, timeFilter, spotFilter, progressFilter, stars, mastery, sortAz]);
+  }, [activeItems, query, levelFilter, weatherFilter, timeFilter, spotFilter, progressFilter, stars, mastery, sortMode]);
 
   const listHeader = (
     <>
@@ -516,22 +532,29 @@ export function HobbyListScreen({
         />
 
         <View style={styles.chipRow}>
-          <Pressable onPress={() => setSortAz(!sortAz)} style={[styles.chip, sortAz && styles.chipActive]}>
-            <Text style={[styles.chipText, sortAz && styles.chipTextActive]}>{s.sortAz}</Text>
+          <Pressable
+            onPress={() => setSortMode(sortMode === 'az' ? 'default' : 'az')}
+            style={[styles.chip, sortMode === 'az' && styles.chipActive]}>
+            <Text style={[styles.chipText, sortMode === 'az' && styles.chipTextActive]}>{s.sortAz}</Text>
+          </Pressable>
+          <Pressable
+            onPress={() => setSortMode(sortMode === 'level' ? 'default' : 'level')}
+            style={[styles.chip, sortMode === 'level' && styles.chipActive]}>
+            <Text style={[styles.chipText, sortMode === 'level' && styles.chipTextActive]}>{s.sortByLevel}</Text>
           </Pressable>
         </View>
 
         <View style={styles.chipRow}>
           {LEVEL_FILTERS.map((lvl) => {
             const isAll = lvl === 'Alle';
-            const active = isAll ? maxLevel === 99 : maxLevel === lvl;
+            const active = isAll ? levelFilter === 99 : levelFilter === lvl;
             return (
               <Pressable
                 key={lvl}
-                onPress={() => setMaxLevel(isAll ? 99 : (lvl as number))}
+                onPress={() => setLevelFilter(isAll ? 99 : (lvl as number))}
                 style={[styles.chip, active && styles.chipActive]}>
                 <Text style={[styles.chipText, active && styles.chipTextActive]}>
-                  {isAll ? s.all : `Lv.${lvl}+`}
+                  {isAll ? s.all : `Lv.${lvl}`}
                 </Text>
               </Pressable>
             );
@@ -674,7 +697,7 @@ export function HobbyListScreen({
     <SafeAreaView style={styles.safeArea} edges={['top']}>
       <FlatList
         data={visibleItems}
-        keyExtractor={(item) => item.name}
+        keyExtractor={(item, index) => `${item.name}-${item.level}-${index}`}
         contentContainerStyle={styles.listContent}
         ListHeaderComponent={listHeader}
         ListFooterComponent={<RelatedPages language={language} links={relatedLinks ?? []} />}
