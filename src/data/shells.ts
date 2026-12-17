@@ -1,4 +1,5 @@
 import { useMemo } from 'react';
+import type { ImageSourcePropType } from 'react-native';
 
 import { useLanguage } from '@/hooks/use-language';
 
@@ -9,6 +10,8 @@ export interface ShellItem {
   tokens: number[] | null;
   time: string | null;
   emoji: string;
+  /** Eigen illustratie i.p.v. het emoji-icoon, zie SHELL_IMAGES hieronder. */
+  image?: ImageSourcePropType;
 }
 
 interface ShellRaw {
@@ -58,6 +61,39 @@ const SHELLS_RAW: ShellRaw[] = [
   { nameNl: "Koninginneschelp", nameEn: "Queen Conch", nameEs: "Caracola Reina", namePt: "Búzio Rainha", nameFr: "Coquillage de la reine", nameDe: "Königinnenmuschel", level: 10, gold: [165,330,495,660,1320], tokens: [80,160,240,320,400], time: "00:00-18:00", emoji: "🐚" },
 ];
 
+const SHELL_IMAGES: Record<string, ImageSourcePropType> = {
+  'Damaged Seashell': require('@/assets/images/shells/damaged-seashell.png'),
+  "Goto's Slit Shell": require('@/assets/images/shells/gotos-slit-shell.png'),
+  'Tiger Lucine': require('@/assets/images/shells/tiger-lucine.png'),
+  'Mini Spider Conch': require('@/assets/images/shells/mini-spider-conch.png'),
+  'Maple Leaf Triton': require('@/assets/images/shells/maple-leaf-triton.png'),
+  'Chinese Jingle Shell': require('@/assets/images/shells/chinese-jingle-shell.png'),
+  'Orchid Murex': require('@/assets/images/shells/orchid-murex.png'),
+  'Yoka Star Turban': require('@/assets/images/shells/yoka-star-turban.png'),
+  'Tellina Prora': require('@/assets/images/shells/tellina-prora.png'),
+  'Smooth Bonnet Shell': require('@/assets/images/shells/smooth-bonnet-shell.png'),
+  'Heart Cockle': require('@/assets/images/shells/heart-cockle.png'),
+  'Venus Comb Murex': require('@/assets/images/shells/venus-comb-murex.png'),
+  'Boring Clam': require('@/assets/images/shells/boring-clam.png'),
+  'Fine-Ribbed Staircase Shell': require('@/assets/images/shells/fine-ribbed-staircase-shell.png'),
+  'Giant Sundial': require('@/assets/images/shells/giant-sundial.png'),
+  'Umbilical Egg Shell': require('@/assets/images/shells/umbilical-egg-shell.png'),
+  'Red-Lined Bubble Snail': require('@/assets/images/shells/red-lined-bubble-snail.png'),
+  "Mawe's Latiaxis": require('@/assets/images/shells/mawes-latiaxis.png'),
+  'Bubble Turnip': require('@/assets/images/shells/bubble-turnip.png'),
+  'Cone Snail': require('@/assets/images/shells/cone-snail.png'),
+  'Long-snouted Volva': require('@/assets/images/shells/long-snouted-volva.png'),
+  'Ruby Triton': require('@/assets/images/shells/ruby-triton.png'),
+  'Chambered Nautilus': require('@/assets/images/shells/chambered-nautilus.png'),
+  'Violet Snail': require('@/assets/images/shells/violet-snail.png'),
+  'Episcopal Miter': require('@/assets/images/shells/episcopal-miter.png'),
+  'Royal Paper Bubble': require('@/assets/images/shells/royal-paper-bubble.png'),
+  'Bullmouth Shell': require('@/assets/images/shells/bullmouth-shell.png'),
+  'Strawberry Top Shell': require('@/assets/images/shells/strawberry-top-shell.png'),
+  'Golden Cowrie': require('@/assets/images/shells/golden-cowrie.png'),
+  'Queen Conch': require('@/assets/images/shells/queen-conch.png'),
+};
+
 export function useShells(): ShellItem[] {
   const { language } = useLanguage();
   return useMemo(
@@ -69,6 +105,7 @@ export function useShells(): ShellItem[] {
     tokens: r.tokens,
     time: r.time,
     emoji: r.emoji,
+    image: SHELL_IMAGES[r.nameEn],
       })),
     [language]
   );

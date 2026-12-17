@@ -1,6 +1,6 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useEffect, useMemo, useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Image, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { DisclaimerBox } from '@/components/heartopia/disclaimer-box';
@@ -353,7 +353,11 @@ export default function OceanCleanupScreen() {
               return (
                 <View key={shell.name} style={styles.shellRow}>
                   <Pressable style={styles.shellHeader} onPress={() => setOpenShell(isOpen ? null : shell.name)}>
-                    <Text style={styles.shellEmoji}>{shell.emoji}</Text>
+                    {shell.image ? (
+                      <Image source={shell.image} style={styles.shellImage} resizeMode="contain" />
+                    ) : (
+                      <Text style={styles.shellEmoji}>{shell.emoji}</Text>
+                    )}
                     <View style={styles.shellText}>
                       <Text style={styles.shellName} numberOfLines={1}>
                         {shell.name}
@@ -473,6 +477,7 @@ function makeStyles(c: ThemeColors) {
     shellRow: { backgroundColor: c.surfaceSoft, borderRadius: 10, overflow: 'hidden' },
     shellHeader: { flexDirection: 'row', alignItems: 'center', gap: 8, padding: 8 },
     shellEmoji: { fontSize: 18 },
+    shellImage: { width: 28, height: 28 },
     shellText: { flex: 1 },
     shellName: { fontSize: 12, fontWeight: '700', color: c.forest },
     shellLevel: { fontSize: 10, color: c.skyDark },
