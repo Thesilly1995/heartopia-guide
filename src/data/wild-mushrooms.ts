@@ -1,4 +1,5 @@
 import { useMemo } from 'react';
+import type { ImageSourcePropType } from 'react-native';
 
 import { useLanguage } from '@/hooks/use-language';
 
@@ -8,6 +9,8 @@ export interface ForagedItem {
   sellPrice: string;
   energy: string;
   emoji: string;
+  /** Eigen illustratie i.p.v. het emoji-icoon — nog niet voor elk item aanwezig. */
+  image?: ImageSourcePropType;
 }
 
 interface ForagedRaw {
@@ -47,6 +50,27 @@ const WILD_MUSHROOMS_RAW: ForagedRaw[] = [
   { nameNl: "Bizarre Eekhoorntjesbrood (Rood)", nameEn: "Bizzare Penny Bun (Red)", nameEs: "Boleto Extraño (Rojo)", namePt: "Cogumelo Porcini Bizarro (Vermelho)", nameFr: "Cèpe bizarre (rouge)", nameDe: "Bizarre Steinpilze (rot)", spotNl: "Bos", spotEn: "Forest", spotEs: "Bosque", spotPt: "Floresta", sellPrice: "16 🪙", energy: "—", emoji: "🍄" },
 ];
 
+const WILD_MUSHROOMS_IMAGES: Record<string, ImageSourcePropType> = {
+  'Button Mushroom': require('@/assets/images/wild-mushrooms/button-mushroom.png'),
+  'Oyster Mushroom': require('@/assets/images/wild-mushrooms/oyster-mushroom.png'),
+  'Penny Bun': require('@/assets/images/wild-mushrooms/penny-bun.png'),
+  Shiitake: require('@/assets/images/wild-mushrooms/shiitake.png'),
+  Matsutake: require('@/assets/images/wild-mushrooms/matsutake.png'),
+  'Black Truffle': require('@/assets/images/wild-mushrooms/black-truffle.png'),
+  'Bizarre Button Mushroom (Green)': require('@/assets/images/wild-mushrooms/bizarre-button-green.png'),
+  'Bizarre Button Mushroom (Pink)': require('@/assets/images/wild-mushrooms/bizarre-button-pink.png'),
+  'Bizzare Button Mushroom (Blue)': require('@/assets/images/wild-mushrooms/bizarre-button-blue.png'),
+  'Bizarre Oyster Mushroom (Orange)': require('@/assets/images/wild-mushrooms/bizarre-oyster-orange.png'),
+  'Bizarre Oyster Mushroom (Pink)': require('@/assets/images/wild-mushrooms/bizarre-oyster-pink.png'),
+  'Bizarre Oyster Mushroom (Purple)': require('@/assets/images/wild-mushrooms/bizarre-oyster-purple.png'),
+  'Bizarre Shiitake (Blue)': require('@/assets/images/wild-mushrooms/bizarre-shiitake-blue.png'),
+  'Bizarre Shiitake (Red)': require('@/assets/images/wild-mushrooms/bizarre-shiitake-red.png'),
+  'Bizzare Shiitake (Black)': require('@/assets/images/wild-mushrooms/bizarre-shiitake-black.png'),
+  'Bizzare Penny Bun (Pink)': require('@/assets/images/wild-mushrooms/bizarre-pennybun-pink.png'),
+  'Bizzare Penny Bun (Purple)': require('@/assets/images/wild-mushrooms/bizarre-pennybun-purple.png'),
+  'Bizzare Penny Bun (Red)': require('@/assets/images/wild-mushrooms/bizarre-pennybun-red.png'),
+};
+
 /** Bevestigd door de gebruiker (in-game gecheckt, sep 2026): de enige 3 wilde paddenstoelen die honden lusten — voor de voedingslijst bij Dog & Cat Moments. Katten eten geen enkele paddenstoel. */
 const DOG_SAFE_WILD_MUSHROOM_NAMES_EN = ['Button Mushroom', 'Oyster Mushroom', 'Shiitake', 'Penny Bun'];
 
@@ -72,6 +96,7 @@ export function useWildMushrooms(): ForagedItem[] {
     sellPrice: r.sellPrice,
     energy: r.energy,
     emoji: r.emoji,
+    image: WILD_MUSHROOMS_IMAGES[r.nameEn],
       })),
     [language]
   );

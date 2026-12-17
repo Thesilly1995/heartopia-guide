@@ -1,4 +1,5 @@
 import { useMemo } from 'react';
+import type { ImageSourcePropType } from 'react-native';
 
 import { useLanguage } from '@/hooks/use-language';
 
@@ -8,6 +9,8 @@ export interface ForagedItem {
   sellPrice: string;
   energy: string;
   emoji: string;
+  /** Eigen illustratie i.p.v. het emoji-icoon — nog niet voor elk item aanwezig. */
+  image?: ImageSourcePropType;
 }
 
 interface ForagedRaw {
