@@ -2,6 +2,18 @@
 
 Doel van dit bestand: een nieuwe Claude-chat kan dit lezen om snel te snappen wat er al is gebouwd, welke keuzes zijn gemaakt, en wat er nog open staat. Voeg bij een volgende sessie een nieuwe sectie bovenaan toe (nieuwste eerst).
 
+## 2026-12-18 — Eigen illustraties voor alle 13 hondenrassen (Dog & Cat Moments)
+
+Zelfde patroon als de katten-illustraties (PR #428): `dogs.ts` had het `image?`-veld en de `DogItem`-interface al klaarstaan ("nog niet voor elk ras aanwezig"), nu ingevuld met een `DOG_IMAGES`-lookup op `nameEn` en gekoppeld in `useDogs()`. `huisdieren.tsx` had de render-logica (`pet.image ? <Image/> : <Text>{emoji}</Text>`) al generiek voor beide diersoorten vanuit de kattenwerk, dus daar waren geen wijzigingen nodig.
+
+Alle 13 rassen kwamen in één grid-afbeelding binnen (Poodle, Corgi, Husky, Shiba Inu, Golden Retriever, Dalmatian, Labrador, German Shepherd, Beagle, Rottweiler, Bernese Mountain Dog, Rural Dog, Sled Dog) — standaard foto-pipeline toegepast (pad=8, fuzz=15%, de geleerde photo-realistische default uit de kattenbatch).
+
+**Nieuwe pitfall herkend: "leak-through" ook mogelijk bij foto's (niet alleen illustraties)**: Corgi's witte borst-/pootvlek lag zo dicht tegen de achtergrond dat fuzz=15% er een gat in brandde (zichtbare hap uit de borstvacht op een donkere achtergrond, gevonden tijdens de verplichte visuele montage-check — de automatische opacity-check zag er niets geks in, exact zoals bij de eerdere Tiger Lucine-schelp). Blob-mask-methode gaf hier géén verbetering (sneed per ongeluk de achterkant van de hond af, want "grootste losse component" koos alleen kop+borst). Juiste fix bleek simpelweg een lagere fuzz (8% i.p.v. 15%) — zelfde les als bij Tiger Lucine: leak-through los je op met lager fuzz, stuck-floodfill met hoger fuzz/blob-mask; het is per geval uitproberen welke van de twee zich voordoet.
+
+Overige 12 rassen (incl. de lichte/witte Poedel, Husky, Sledehond) kwamen in één keer goed door pad=8/fuzz=15% — geen verdere escalatie nodig, bevestigd via volledige visuele montage-review op lichte én donkere achtergrond plus live Playwright-verificatie op `/huisdieren` (Honden-tab).
+
+Branch: `claude/dog-artwork`.
+
 ## 2026-12-17 — Hobby-lijsten: exact niveau-filter + aparte "sorteer op level" optie (reactie op community-feedback)
 
 Feedback uit de app: *"could you at least add a sorting feature in the hobbies that list them by level/unlock order... the level filters are labeled like '3⭐+' [so] whatever level you choose also shows everything after that level, which kinda defeats the reason why I was trying to filter by that specific level"*. Gold voor Vissen/Insecten/Vogels/Gewassen/Bloemen/beeldhouwwerken via het gedeelde `HobbyListScreen`-component.
