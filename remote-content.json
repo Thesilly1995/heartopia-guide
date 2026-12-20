@@ -551,7 +551,14 @@
     {"date": "2026-12-17", "kinds": ["normal"]},
     {"date": "2026-12-18", "kinds": [{"kind": "rain", "block": "00-06"}, {"kind": "rain", "block": "06-12"}]},
     {"date": "2026-12-19", "kinds": [{"kind": "rain", "block": "06-12"}, {"kind": "rainbow", "block": "12-18"}]},
-    {"date": "2026-12-20", "kinds": [{"kind": "rain", "block": "06-12"}, {"kind": "rain", "block": "12-18"}, {"kind": "rain", "block": "18-00"}]}
+    {"date": "2026-12-20", "kinds": [{"kind": "rain", "block": "06-12"}, {"kind": "rain", "block": "12-18"}, {"kind": "rain", "block": "18-00"}]},
+    {"date": "2026-12-21", "kinds": ["warm_sun"]},
+    {"date": "2026-12-22", "kinds": [{"kind": "rain", "block": "00-06"}, {"kind": "rain", "block": "06-12"}, {"kind": "rain", "block": "12-18"}, {"kind": "meteor", "block": "18-00"}]},
+    {"date": "2026-12-23", "kinds": ["warm_sun"]},
+    {"date": "2026-12-24", "kinds": [{"kind": "rain", "block": "12-18"}]},
+    {"date": "2026-12-25", "kinds": [{"kind": "rain", "block": "00-06"}, {"kind": "rain", "block": "12-18"}, {"kind": "rain", "block": "18-00"}]},
+    {"date": "2026-12-26", "kinds": ["warm_sun"]},
+    {"date": "2026-12-27", "kinds": [{"kind": "rain", "block": "06-12"}, {"kind": "rainbow", "block": "12-18"}]}
   ],
   "codes": [
     {"code": "HAPPYHOUR", "rewardNl": "50x Maanlichtkristal, 50.000x Goud, 3x Meermin Parfum, 3x Meermin Vislokmiddel, 5x Ambachtelijke Reparatiekit, 10x Kwaliteitsmest", "rewardEn": "50x Moonlight Crystal, 50,000x Gold, 3x Mermaid Perfume, 3x Mermaid Fish Attractor, 5x Crafty Repair Kit, 10x Quality Fertilizer", "expiresNl": "31 jan 2027", "expiresEn": "Jan 31, 2027", "rewardEs": "50x Cristal de Luz de Luna, 50.000x Oro, 3x Perfume de Sirena, 3x Atrayente de Peces Sirena, 5x Kit de Reparación Artesanal, 10x Fertilizante de Calidad", "rewardPt": "50x Cristal da Luz do Luar, 50.000x Ouro, 3x Perfume de Sereia, 3x Atrativo de Peixes Sereia, 5x Kit de Reparo Artesanal, 10x Fertilizante de Qualidade", "expiresEs": "31 ene 2027", "expiresPt": "31 de jan de 2027"},
