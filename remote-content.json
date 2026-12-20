@@ -156,25 +156,54 @@
     "validUntil": "2026-12-13T00:00:00Z"
   },
   "event": {
-    "nameNl": "My Little Pony: Friendship Journey",
-    "nameEn": "My Little Pony: Friendship Journey",
-    "datesNl": "21 november – 27 december 2026",
-    "datesEn": "November 21 – December 27, 2026",
-    "datesEs": "21 de noviembre – 27 de diciembre de 2026",
-    "datesPt": "21 de novembro – 27 de dezembro de 2026",
+    "nameNl": "Whimsy Business Wave",
+    "nameEn": "Whimsy Business Wave",
+    "datesNl": "19 december 2026 – 30 januari 2027",
+    "datesEn": "December 19, 2026 – January 30, 2027",
+    "datesEs": "19 de diciembre de 2026 – 30 de enero de 2027",
+    "datesPt": "19 de dezembro de 2026 – 30 de janeiro de 2027",
     "fish": [],
     "birds": [],
     "insects": [],
     "recipes": [
-      {"nameNl": "Twilight Sparkle Cupcake", "nameEn": "Twilight Sparkle Cupcake", "ingredientsNl": ["Tarwe", "Ei", "Melk", "Druif"], "ingredientsEn": ["Wheat", "Egg", "Milk", "Grape"], "emoji": "🧁", "gold": [1020, 1530, 2040, 4080, 8160]},
-      {"nameNl": "Soft & Soft Cupcake", "nameEn": "Soft & Soft Cupcake", "ingredientsNl": ["Tarwe", "Ei", "Melk", "Ananas"], "ingredientsEn": ["Wheat", "Egg", "Milk", "Pineapple"], "emoji": "🧁", "gold": [590, 885, 1180, 2360, 4720]},
-      {"nameNl": "Rainbow Dash Cupcake", "nameEn": "Rainbow Dash Cupcake", "ingredientsNl": ["Tarwe", "Ei", "Melk", "Bosbes"], "ingredientsEn": ["Wheat", "Egg", "Milk", "Blueberry"], "emoji": "🧁", "gold": [570, 855, 1140, 2280, 4560]},
-      {"nameNl": "Rare Cupcake", "nameEn": "Rare Cupcake", "ingredientsNl": ["Tarwe", "Ei", "Melk", "Melk"], "ingredientsEn": ["Wheat", "Egg", "Milk", "Milk"], "emoji": "🧁", "gold": [590, 885, 1180, 2360, 4720]},
-      {"nameNl": "Pinkie Pie Cupcake", "nameEn": "Pinkie Pie Cupcake", "ingredientsNl": ["Tarwe", "Ei", "Melk", "Framboos"], "ingredientsEn": ["Wheat", "Egg", "Milk", "Raspberry"], "emoji": "🧁", "gold": [590, 885, 1180, 2360, 4720]},
-      {"nameNl": "Applejack Cupcake", "nameEn": "Applejack Cupcake", "ingredientsNl": ["Tarwe", "Ei", "Melk", "Appel"], "ingredientsEn": ["Wheat", "Egg", "Milk", "Apple"], "emoji": "🧁", "gold": [590, 885, 1180, 2360, 4720]}
+      {"nameNl": "Beef Bourguignon", "nameEn": "Beef Bourguignon", "ingredientsNl": ["Vlees", "Wortel", "Erwt", "Bakolie"], "ingredientsEn": ["Meat", "Carrot", "Pea", "Cooking Oil"], "emoji": "🍲", "tokens": [225, 338, 450, 900, 1800], "gold": [560, 840, 1120, 2240, 4480]},
+      {"nameNl": "Caprese Salade", "nameEn": "Caprese Salad", "ingredientsNl": ["Tomaat", "Kaas", "Erwt", "Bakolie"], "ingredientsEn": ["Tomato", "Cheese", "Pea", "Cooking Oil"], "emoji": "🥗", "tokens": [140, 210, 280, 560, 1120], "gold": [340, 510, 680, 1360, 2720]},
+      {"nameNl": "Klassieke Crêpe", "nameEn": "Classic Crepe", "ingredientsNl": ["Tarwe", "Boter", "Melk", "Fruit (kies zelf)"], "ingredientsEn": ["Wheat", "Butter", "Milk", "Fruit (your choice)"], "emoji": "🥞", "tokens": [260, 390, 520, 1040, 2080], "gold": [640, 960, 1280, 2560, 5120]},
+      {"nameNl": "Mandarijn Crêpe", "nameEn": "Mandarin Crepe", "ingredientsNl": ["Tarwe", "Boter", "Melk", "Mandarijn"], "ingredientsEn": ["Wheat", "Butter", "Milk", "Mandarin"], "emoji": "🥞", "tokens": [260, 390, 520, 1040, 2080], "gold": [640, 960, 1280, 2560, 5120]},
+      {"nameNl": "Matcha Crêpe", "nameEn": "Matcha Crepe", "ingredientsNl": ["Tarwe", "Boter", "Melk", "Matcha Poeder"], "ingredientsEn": ["Wheat", "Butter", "Milk", "Matcha Powder"], "emoji": "🥞", "tokens": [340, 510, 680, 1360, 2720], "gold": [840, 1260, 1680, 3360, 6720]},
+      {"nameNl": "Aardbei Crêpe", "nameEn": "Strawberry Crepe", "ingredientsNl": ["Tarwe", "Boter", "Melk", "Aardbei"], "ingredientsEn": ["Wheat", "Butter", "Milk", "Strawberry"], "emoji": "🥞", "tokens": [385, 578, 770, 1540, 3080], "gold": [960, 1440, 1920, 3840, 7680]},
+      {"nameNl": "Chocolade Crêpe", "nameEn": "Chocolate Crepe", "ingredientsNl": ["Tarwe", "Boter", "Melk", "Cacao"], "ingredientsEn": ["Wheat", "Butter", "Milk", "Cocoa"], "emoji": "🥞", "tokens": [370, 555, 740, 1480, 2960], "gold": [920, 1380, 1840, 3680, 7360]},
+      {"nameNl": "Klassieke Churro", "nameEn": "Classic Churro", "ingredientsNl": ["Tarwe", "Melk", "Bakolie", "Saus (kies zelf)"], "ingredientsEn": ["Wheat", "Milk", "Cooking Oil", "Sauce (your choice)"], "emoji": "🍩", "tokens": [300, 450, 600, 1200, 2400], "gold": [740, 1110, 1480, 2960, 5920]},
+      {"nameNl": "Ananassaus Churro", "nameEn": "Pineapple Sauce Churro", "ingredientsNl": ["Tarwe", "Melk", "Bakolie", "Ananassaus"], "ingredientsEn": ["Wheat", "Milk", "Cooking Oil", "Pineapple Sauce"], "emoji": "🍩", "tokens": [300, 450, 600, 1200, 2400], "gold": [750, 1125, 1500, 3000, 6000]},
+      {"nameNl": "Aardbeiensaus Churro", "nameEn": "Strawberry Sauce Churro", "ingredientsNl": ["Tarwe", "Melk", "Bakolie", "Aardbeiensaus"], "ingredientsEn": ["Wheat", "Milk", "Cooking Oil", "Strawberry Sauce"], "emoji": "🍩", "tokens": [820, 1230, 1640, 3280, 6560], "gold": [2050, 3075, 4100, 8200, 16400]},
+      {"nameNl": "Matcha Churro", "nameEn": "Matcha Churro", "ingredientsNl": ["Tarwe", "Melk", "Bakolie", "Matcha Poeder"], "ingredientsEn": ["Wheat", "Milk", "Cooking Oil", "Matcha Powder"], "emoji": "🍩", "tokens": [300, 450, 600, 1200, 2400], "gold": [740, 1110, 1480, 2960, 5920]},
+      {"nameNl": "Druivensaus Churro", "nameEn": "Grape Sauce Churro", "ingredientsNl": ["Tarwe", "Melk", "Bakolie", "Druivensaus"], "ingredientsEn": ["Wheat", "Milk", "Cooking Oil", "Grape Sauce"], "emoji": "🍩", "tokens": [1000, 1500, 2000, 4000, 8000], "gold": [2490, 3735, 4980, 9960, 19920]},
+      {"nameNl": "Chocoladesaus Churro", "nameEn": "Chocolate Sauce Churro", "ingredientsNl": ["Tarwe", "Melk", "Bakolie", "Chocoladesaus"], "ingredientsEn": ["Wheat", "Milk", "Cooking Oil", "Chocolate Sauce"], "emoji": "🍩", "tokens": [750, 1125, 1500, 3000, 6000], "gold": [1870, 2805, 3740, 7480, 14960]},
+      {"nameNl": "Warme Fruit Zwarte Thee", "nameEn": "Hot Fruit Black Tea", "ingredientsNl": ["Theeblad ×2", "Fruit (kies zelf) ×2"], "ingredientsEn": ["Tea Leaf x2", "Fruit (your choice) x2"], "emoji": "🍵", "tokens": [260, 390, 520, 1040, 2080], "gold": [640, 960, 1280, 2560, 5120]},
+      {"nameNl": "Warme Appel Zwarte Thee", "nameEn": "Hot Apple Black Tea", "ingredientsNl": ["Theeblad ×2", "Appel ×2"], "ingredientsEn": ["Tea Leaf x2", "Apple x2"], "emoji": "🍵", "tokens": [280, 420, 560, 1120, 2240], "gold": [690, 1035, 1380, 2760, 5520]},
+      {"nameNl": "Warme Bessen Zwarte Thee", "nameEn": "Hot Berry Black Tea", "ingredientsNl": ["Theeblad ×2", "Bosbes", "Framboos"], "ingredientsEn": ["Tea Leaf x2", "Blueberry", "Raspberry"], "emoji": "🍵", "tokens": [265, 398, 530, 1060, 2120], "gold": [660, 990, 1320, 2640, 5280]},
+      {"nameNl": "Warme Mandarijn Zwarte Thee", "nameEn": "Hot Mandarin Black Tea", "ingredientsNl": ["Theeblad ×2", "Mandarijn ×2"], "ingredientsEn": ["Tea Leaf x2", "Mandarin x2"], "emoji": "🍵", "tokens": [280, 420, 560, 1120, 2240], "gold": [690, 1035, 1380, 2760, 5520]},
+      {"nameNl": "Pompoen Mont Blanc", "nameEn": "Pumpkin Mont Blanc", "ingredientsNl": ["Pompoen ×2", "Kaas", "Boter"], "ingredientsEn": ["Pumpkin x2", "Cheese", "Butter"], "emoji": "🍰", "tokens": [165, 248, 330, 660, 1320], "gold": [410, 615, 820, 1640, 3280]},
+      {"nameNl": "Heerlijke Feestcombo", "nameEn": "Wonderful Holiday Combo", "ingredientsNl": ["Warme Mandarijn Zwarte Thee", "Beef Bourguignon", "Pompoen Mont Blanc", "Drankje (kies zelf)"], "ingredientsEn": ["Hot Mandarin Black Tea", "Beef Bourguignon", "Pumpkin Mont Blanc", "Drink (your choice)"], "emoji": "🍽️", "tokens": [815, 1223, 1630, 3260, 6520], "gold": [2030, 3045, 4060, 8120, 16240]}
     ]
   },
   "pastEvents": [
+    {
+      "nameNl": "My Little Pony: Friendship Journey", "nameEn": "My Little Pony: Friendship Journey",
+      "datesNl": "21 november – 27 december 2026", "datesEn": "November 21 – December 27, 2026",
+      "datesEs": "21 de noviembre – 27 de diciembre de 2026", "datesPt": "21 de novembro – 27 de dezembro de 2026",
+      "fish": [],
+      "birds": [],
+      "insects": [],
+      "recipes": [
+        {"nameNl": "Twilight Sparkle Cupcake", "nameEn": "Twilight Sparkle Cupcake", "ingredientsNl": ["Tarwe", "Ei", "Melk", "Druif"], "ingredientsEn": ["Wheat", "Egg", "Milk", "Grape"], "emoji": "🧁", "gold": [1020, 1530, 2040, 4080, 8160]},
+        {"nameNl": "Soft & Soft Cupcake", "nameEn": "Soft & Soft Cupcake", "ingredientsNl": ["Tarwe", "Ei", "Melk", "Ananas"], "ingredientsEn": ["Wheat", "Egg", "Milk", "Pineapple"], "emoji": "🧁", "gold": [590, 885, 1180, 2360, 4720]},
+        {"nameNl": "Rainbow Dash Cupcake", "nameEn": "Rainbow Dash Cupcake", "ingredientsNl": ["Tarwe", "Ei", "Melk", "Bosbes"], "ingredientsEn": ["Wheat", "Egg", "Milk", "Blueberry"], "emoji": "🧁", "gold": [570, 855, 1140, 2280, 4560]},
+        {"nameNl": "Rare Cupcake", "nameEn": "Rare Cupcake", "ingredientsNl": ["Tarwe", "Ei", "Melk", "Melk"], "ingredientsEn": ["Wheat", "Egg", "Milk", "Milk"], "emoji": "🧁", "gold": [590, 885, 1180, 2360, 4720]},
+        {"nameNl": "Pinkie Pie Cupcake", "nameEn": "Pinkie Pie Cupcake", "ingredientsNl": ["Tarwe", "Ei", "Melk", "Framboos"], "ingredientsEn": ["Wheat", "Egg", "Milk", "Raspberry"], "emoji": "🧁", "gold": [590, 885, 1180, 2360, 4720]},
+        {"nameNl": "Applejack Cupcake", "nameEn": "Applejack Cupcake", "ingredientsNl": ["Tarwe", "Ei", "Melk", "Appel"], "ingredientsEn": ["Wheat", "Egg", "Milk", "Apple"], "emoji": "🧁", "gold": [590, 885, 1180, 2360, 4720]}
+      ]
+    },
     {
       "nameNl": "Night of Divination", "nameEn": "Night of Divination",
       "datesNl": "10 oktober – 21 november 2026", "datesEn": "October 10 – November 21, 2026",
