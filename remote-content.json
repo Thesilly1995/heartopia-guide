@@ -162,7 +162,12 @@
     "datesEn": "December 19, 2026 – January 30, 2027",
     "datesEs": "19 de diciembre de 2026 – 30 de enero de 2027",
     "datesPt": "19 de dezembro de 2026 – 30 de janeiro de 2027",
-    "fish": [],
+    "fish": [
+      {"nameNl": "Golden Bristlenose Pleco", "nameEn": "Golden Bristlenose Pleco", "spotNl": "Whimsy Business Wave (event)", "spotEn": "Whimsy Business Wave (event)", "noteNl": "Schaduw: M (middelgroot)", "noteEn": "Shadow: M (medium)", "emoji": "🐟", "gold": [155, 232, 310, 620, 1240], "tokens": [75, 112, 150, 300, 600]},
+      {"nameNl": "Medaka", "nameEn": "Medaka", "spotNl": "Whimsy Business Wave (event)", "spotEn": "Whimsy Business Wave (event)", "noteNl": "Schaduw: S (klein)", "noteEn": "Shadow: S (small)", "emoji": "🐟", "gold": [100, 150, 200, 400, 800], "tokens": [50, 75, 100, 200, 400]},
+      {"nameNl": "Golden Pink Guppy", "nameEn": "Golden Pink Guppy", "spotNl": "Whimsy Business Wave (event)", "spotEn": "Whimsy Business Wave (event)", "noteNl": "Schaduw: S (klein)", "noteEn": "Shadow: S (small)", "emoji": "🐟", "gold": [100, 150, 200, 400, 800], "tokens": [50, 75, 100, 200, 400]},
+      {"nameNl": "Sky Blue Ribbon Guppy", "nameEn": "Sky Blue Ribbon Guppy", "spotNl": "Whimsy Business Wave (event)", "spotEn": "Whimsy Business Wave (event)", "noteNl": "Schaduw: S (klein)", "noteEn": "Shadow: S (small)", "emoji": "🐟", "gold": [100, 150, 200, 400, 800], "tokens": [50, 75, 100, 200, 400]}
+    ],
     "birds": [],
     "insects": [],
     "recipes": [
