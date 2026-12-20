@@ -166,8 +166,8 @@
     "birds": [],
     "insects": [],
     "recipes": [
-      {"nameNl": "Beef Bourguignon", "nameEn": "Beef Bourguignon", "ingredientsNl": ["Vlees", "Wortel", "Erwt", "Bakolie"], "ingredientsEn": ["Meat", "Carrot", "Pea", "Cooking Oil"], "emoji": "🍲", "tokens": [225, 338, 450, 900, 1800], "gold": [560, 840, 1120, 2240, 4480]},
-      {"nameNl": "Caprese Salade", "nameEn": "Caprese Salad", "ingredientsNl": ["Tomaat", "Kaas", "Erwt", "Bakolie"], "ingredientsEn": ["Tomato", "Cheese", "Pea", "Cooking Oil"], "emoji": "🥗", "tokens": [140, 210, 280, 560, 1120], "gold": [340, 510, 680, 1360, 2720]},
+      {"nameNl": "Beef Bourguignon", "nameEn": "Beef Bourguignon", "ingredientsNl": ["Vlees", "Wortel", "Broccoli", "Bakolie"], "ingredientsEn": ["Meat", "Carrot", "Broccoli", "Cooking Oil"], "emoji": "🍲", "tokens": [225, 338, 450, 900, 1800], "gold": [560, 840, 1120, 2240, 4480]},
+      {"nameNl": "Caprese Salade", "nameEn": "Caprese Salad", "ingredientsNl": ["Tomaat", "Kaas", "Broccoli", "Bakolie"], "ingredientsEn": ["Tomato", "Cheese", "Broccoli", "Cooking Oil"], "emoji": "🥗", "tokens": [140, 210, 280, 560, 1120], "gold": [340, 510, 680, 1360, 2720]},
       {"nameNl": "Klassieke Crêpe", "nameEn": "Classic Crepe", "ingredientsNl": ["Tarwe", "Boter", "Melk", "Fruit (kies zelf)"], "ingredientsEn": ["Wheat", "Butter", "Milk", "Fruit (your choice)"], "emoji": "🥞", "tokens": [260, 390, 520, 1040, 2080], "gold": [640, 960, 1280, 2560, 5120]},
       {"nameNl": "Mandarijn Crêpe", "nameEn": "Mandarin Crepe", "ingredientsNl": ["Tarwe", "Boter", "Melk", "Mandarijn"], "ingredientsEn": ["Wheat", "Butter", "Milk", "Mandarin"], "emoji": "🥞", "tokens": [260, 390, 520, 1040, 2080], "gold": [640, 960, 1280, 2560, 5120]},
       {"nameNl": "Matcha Crêpe", "nameEn": "Matcha Crepe", "ingredientsNl": ["Tarwe", "Boter", "Melk", "Matcha Poeder"], "ingredientsEn": ["Wheat", "Butter", "Milk", "Matcha Powder"], "emoji": "🥞", "tokens": [340, 510, 680, 1360, 2720], "gold": [840, 1260, 1680, 3360, 6720]},
