@@ -11,6 +11,7 @@ const EVENT_EMOJI_BY_NAME_EN: Record<string, string> = {
   'Eerie Eve': '👻',
   'Midsummer Rhyme': '☀️',
   'My Little Pony: Friendship Journey': '🦄',
+  'Whimsy Business Wave': '❄️',
 };
 
 export function eventEmoji(nameEn: string, fallback: string): string {
