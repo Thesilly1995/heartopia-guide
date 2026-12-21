@@ -129,18 +129,11 @@ export function CollectionListScreen({
         renderItem={({ item }) => {
           const isCollected = collected[item.name];
           return (
-            <Pressable style={[styles.card, isCollected && styles.cardCollected]} onPress={() => toggle(item.name)}>
-              <View style={styles.emojiBadge}>
-                <Text style={styles.emoji}>{item.emoji}</Text>
-                {isCollected && (
-                  <View style={styles.collectedOverlay}>
-                    <Text style={styles.collectedCheck}>✓</Text>
-                  </View>
-                )}
+            <Pressable style={styles.card} onPress={() => toggle(item.name)}>
+              <View style={[styles.checkbox, isCollected && styles.checkboxActive]}>
+                {isCollected && <Text style={styles.checkmark}>✓</Text>}
               </View>
-              <Text style={[styles.name, isCollected && styles.nameCollected]} numberOfLines={2}>
-                {item.name}
-              </Text>
+              <Text style={[styles.name, isCollected && styles.nameCollected]}>{item.name}</Text>
             </Pressable>
           );
         }}
@@ -175,29 +168,10 @@ function makeStyles(c: ThemeColors) {
       padding: 12,
       marginBottom: 10,
     },
-    cardCollected: { backgroundColor: c.disclaimerBg, borderColor: c.disclaimerBorder },
-    emojiBadge: {
-      width: 52,
-      height: 60,
-      borderRadius: 10,
-      backgroundColor: c.iconBg,
-      alignItems: 'center',
-      justifyContent: 'center',
-      overflow: 'hidden',
-    },
-    emoji: { fontSize: 20 },
-    collectedOverlay: {
-      position: 'absolute',
-      top: 0,
-      left: 0,
-      right: 0,
-      bottom: 0,
-      backgroundColor: 'rgba(255,209,102,0.55)',
-      alignItems: 'center',
-      justifyContent: 'center',
-    },
-    collectedCheck: { fontSize: 16, fontWeight: '700', color: c.forest },
+    checkbox: { width: 22, height: 22, borderRadius: 6, backgroundColor: c.surfaceSoft, borderWidth: 1, borderColor: c.line, alignItems: 'center', justifyContent: 'center', flexShrink: 0 },
+    checkboxActive: { backgroundColor: c.yellow, borderColor: c.yellow },
+    checkmark: { fontSize: 14, fontWeight: '700', color: c.forest },
     name: { flex: 1, fontSize: 14, color: c.forest },
-    nameCollected: { textDecorationLine: 'line-through' },
+    nameCollected: { textDecorationLine: 'line-through', color: c.forestSoft },
   });
 }
