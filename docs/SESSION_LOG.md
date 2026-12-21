@@ -2,6 +2,14 @@
 
 Doel van dit bestand: een nieuwe Claude-chat kan dit lezen om snel te snappen wat er al is gebouwd, welke keuzes zijn gemaakt, en wat er nog open staat. Voeg bij een volgende sessie een nieuwe sectie bovenaan toe (nieuwste eerst).
 
+## 2026-12-21 — Puzzels/Boeken/CD's: layout als Badges, zonder icoon
+
+Gebruiker wilde de item-weergave van Puzzels/Boeken/CD's (`src/components/heartopia/collection-list-screen.tsx`, gebruikt door `src/app/puzzels-boeken.tsx`) hetzelfde als het Badges-scherm: een nette lijst onder elkaar, zonder afbeelding/icoon, alleen de naam + een vinkbox om 'm als verzameld te markeren. Eerste interpretatie (afbeeldingen per item toevoegen, zoals bij Beeldhouwen/sculptures) was verkeerd — gebruiker verduidelijkte dat ze juist het tegenovergestelde wilde (icoon wég, niet een icoon toevoegen).
+
+**Fix**: `emojiBadge`/`emoji`/`collectedOverlay`-weergave vervangen door hetzelfde vinkbox-patroon als `src/app/todo.tsx` (22×22 afgerond vinkje, geel bij aangevinkt, naam doorgestreept). Geverifieerd via Playwright (lijst + aanvink-interactie) vóór mergen. PR #444, gemerged.
+
+**Let op voor vervolgsessies**: bij het testen bleek de standing-branch `claude/rewards-gift-code-vylbj0` een sterk verouderde versie van dit bestand te bevatten (nog de oude 2-koloms-grid-met-icoon-layout) — altijd verifiëren/bouwen vanaf een verse branch op `main`, nooit vanaf de standing-branch zelf, anders overschrijf je per ongeluk recentere wijzigingen.
+
 ## 2026-12-21 — Redesign-concept uitgewerkt als Artifact (nog GEEN code gewijzigd, bewust uitgesteld tot na Apple-goedkeuring premium)
 
 **Context**: gebruiker wil een compleet nieuwe layout voor de app, maar pas uitrollen zodra Apple de premium/IAP-feature heeft goedgekeurd — want layout/navigatie-wijzigingen zitten in de JS-bundle en vereisen dus (anders dan alle `remote-content.json`-only wijzigingen deze sessie) een nieuwe `eas build` + App Store/Play Store-resubmissie. Gebruiker heeft wel expliciet gezegd dat het ontwerp/plannen nu al mag beginnen ("Je mag zeker alvast beginnen"). Referentiebeeld: screenshot van een andere app ("Petit Pocket", fan-gids voor game "Petit Planet") met een "open je mobieltje"-homescreen (4-koloms grid van gekleurde app-icoon-tegels) en een 3-tabs-onderbalk (Zoeken/Home/Profiel).
@@ -24,6 +32,9 @@ Doel van dit bestand: een nieuwe Claude-chat kan dit lezen om snel te snappen wa
 - **Zoeken is technisch het grootste nieuwe stuk werk**: op dit moment heeft geen enkele lijst (vissen/recepten/insecten/...) losse detailpagina's per item — alleen categorie-overzichtspagina's. Om echt "naar het gerecht zelf" te kunnen springen moet er óf per item een detailroute komen, óf de bestaande lijstpagina's moeten een item kunnen highlighten/scrollen-naar op basis van een query-param. Nog geen keuze gemaakt.
 - Huidige navigatie-basislijn vóór deze wijziging: `src/components/app-tabs.tsx` had maar 1 tab (Home) via `expo-router/unstable-native-tabs`'s `NativeTabs` — de 3-tabs-onderbalk is dus een netto-nieuwe toevoeging, geen herstructurering van een bestaande multi-tab-opzet.
 - Premium-sectie in de mockup toont bewust niet alles vergrendeld (zoals het Petit Pocket-voorbeeld ook maar een deel van z'n tegels als 🔒 toont) — welke premium-features straks écht een slotje krijgen in de nieuwe grid-stijl is nog niet 1-op-1 vastgelegd, volgt de bestaande `premium`-gating-logica in `src/app/(tabs)/index.tsx`.
+
+**Beslissing (vastgelegd na vraag van gebruiker)**: de losse "Lv."-invoervakjes die nu nog los naast sommige hobby-kaarten op Home staan (`hobbyLevelBox`/`HobbyLevelBox`-gebruik in `src/app/(tabs)/index.tsx`, alleen voor Vissen/Koken/Tuinieren/Insecten/Vogels/Ocean Cleanup) vervallen in de nieuwe grid-opzet — er is geen ruimte voor naast een klein icoon-tegeltje. Dit is geen verlies: `src/components/heartopia/hobby-list-screen.tsx` (het gedeelde component achter al die hobby-pagina's, én Beeldhouwen) toont al een eigen "Jouw niveau"-invoerveld bovenin de hobby-pagina zelf (`HobbyLevelBox`, 'header'-variant — dezelfde die de dark-mode-contrastbug had). Dus: in de nieuwe Home-grid geen niveau-invoer meer per tegel, die blijft gewoon staan op de hobby-pagina zelf, waar 'ie al was.
+
 - **Geen regel productiecode is aangepast.** Dit is puur een visueel/interactief concept in een Artifact; de daadwerkelijke React Native-implementatie (nieuwe routes voor Zoeken/Profiel, `app-tabs.tsx` uitbreiden, Home herbouwen als grid, dark-mode-tokens hergebruiken) start pas zodra de gebruiker het ontwerp definitief goedkeurt én Apple premium heeft goedgekeurd (dan toch al een nieuwe build nodig).
 
 ## 2026-12-21 — Fix: niveau-invoerveld onleesbaar in dark mode (alle hobby-schermen)
