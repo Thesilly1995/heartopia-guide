@@ -2,6 +2,14 @@
 
 Doel van dit bestand: een nieuwe Claude-chat kan dit lezen om snel te snappen wat er al is gebouwd, welke keuzes zijn gemaakt, en wat er nog open staat. Voeg bij een volgende sessie een nieuwe sectie bovenaan toe (nieuwste eerst).
 
+## 2026-12-21 — Fix: niveau-invoerveld onleesbaar in dark mode (alle hobby-schermen)
+
+Gebruiker meldde dat het "Jouw niveau"-invoerveld (bv. bij Beeldhouwen) het ingevoerde cijfer niet goed toont. Oorzaak gevonden in `src/components/heartopia/hobby-level-box.tsx`: de 'header'-variant (het witte invoervakje bovenop de gekleurde gradient-header, gebruikt op élk hobby-scherm — vissen, insecten, vogels, beeldhouwen, etc.) had een **hardcoded witte achtergrond** (`#FFFFFF`) maar een **thema-reactieve tekstkleur** (`c.forest`). In dark mode wordt `c.forest` bijna wit (`#EAF3EA`, bedoeld voor donkere achtergronden elders in de app) — wit-op-wit, dus het cijfer was vrijwel onzichtbaar.
+
+**Fix**: tekstkleur van de 'header'-variant losgekoppeld van het thema — altijd vast donkergroen (`#2B4739`), want die doos blijft sowieso altijd wit, in beide thema's. De 'card'-variant (elders gebruikt, met een wél-thema-reactieve achtergrond) kreeg expliciet `color: c.forest` zodat die daar nog steeds goed meekleurt. Geverifieerd via Playwright met `heartopia:theme-override` op `dark` gezet — cijfer nu scherp leesbaar.
+
+Branch: `claude/fix-level-input-dark-mode`.
+
 ## 2026-12-21 — Membership-countdown verloopt nu op de dagelijkse reset i.p.v. het letterlijke activatie-klokmoment
 
 Community-feedback (Shoto): "since the GAMG membership expiration is following the game reset time, I suggest to remove setting time, only the date remain, and set time in each server instead." — de oude countdown (`src/components/heartopia/membership-card.tsx`) telde simpelweg `dagen × 24u` op bij het exacte uur/minuut dat de speler had ingevuld, los van het bestaande servertijd-concept dat de rest van de app al gebruikt (`src/lib/reset-schedule.ts`, dagelijkse reset op 06:00 servertijd).
