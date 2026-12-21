@@ -67,11 +67,14 @@ function makeStyles(c: ThemeColors) {
       textAlign: 'center',
       fontSize: 14,
       fontWeight: '700',
-      color: c.forest,
+      // Altijd donker, want deze doos blijft altijd wit (op de gradient-header) — los van
+      // het thema. `c.forest` zou in dark mode bijna wit worden, onleesbaar op wit (zie inputCard
+      // voor de wél thema-reactieve kaartvariant, waar tekst en achtergrond samen meeveranderen).
+      color: '#2B4739',
       backgroundColor: '#FFFFFF',
       borderRadius: 8,
       paddingVertical: 4,
     },
-    inputCard: { backgroundColor: c.surfaceSoft },
+    inputCard: { backgroundColor: c.surfaceSoft, color: c.forest },
   });
 }
