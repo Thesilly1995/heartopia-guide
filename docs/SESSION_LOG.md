@@ -2,6 +2,14 @@
 
 Doel van dit bestand: een nieuwe Claude-chat kan dit lezen om snel te snappen wat er al is gebouwd, welke keuzes zijn gemaakt, en wat er nog open staat. Voeg bij een volgende sessie een nieuwe sectie bovenaan toe (nieuwste eerst).
 
+## 2026-12-21 — Membership-countdown verloopt nu op de dagelijkse reset i.p.v. het letterlijke activatie-klokmoment
+
+Community-feedback (Shoto): "since the GAMG membership expiration is following the game reset time, I suggest to remove setting time, only the date remain, and set time in each server instead." — de oude countdown (`src/components/heartopia/membership-card.tsx`) telde simpelweg `dagen × 24u` op bij het exacte uur/minuut dat de speler had ingevuld, los van het bestaande servertijd-concept dat de rest van de app al gebruikt (`src/lib/reset-schedule.ts`, dagelijkse reset op 06:00 servertijd).
+
+**Fix**: uur/minuut-invoer volledig verwijderd (alleen Dag/Maand/Jaar), en de countdown rekent nu met de 06:00-servertijd-reset als grens — `totalDays` na de 06:00-reset van de ingevulde activatiedag, in de geselecteerde server (`useServer()`, zelfde hook als bij rainbow/meteor-vensters). `activatedAt` wordt opgeslagen als UTC-middernacht van de ingevulde dag (geen tijd meer relevant). Geverifieerd via Playwright: Junior (7d) geactiveerd op 20 dec op Global (UTC+1) geeft "Nog 6d 0u" vanaf "nu" (21 dec 04:38 UTC) — klopt exact met handmatige berekening (verloopt 27 dec 05:00 UTC = 06:00 Global-tijd).
+
+Branch: `claude/membership-reset-time-fix`.
+
 ## 2026-12-18 — Eigen illustraties voor alle 13 hondenrassen (Dog & Cat Moments)
 
 Zelfde patroon als de katten-illustraties (PR #428): `dogs.ts` had het `image?`-veld en de `DogItem`-interface al klaarstaan ("nog niet voor elk ras aanwezig"), nu ingevuld met een `DOG_IMAGES`-lookup op `nameEn` en gekoppeld in `useDogs()`. `huisdieren.tsx` had de render-logica (`pet.image ? <Image/> : <Text>{emoji}</Text>`) al generiek voor beide diersoorten vanuit de kattenwerk, dus daar waren geen wijzigingen nodig.
