@@ -2,6 +2,30 @@
 
 Doel van dit bestand: een nieuwe Claude-chat kan dit lezen om snel te snappen wat er al is gebouwd, welke keuzes zijn gemaakt, en wat er nog open staat. Voeg bij een volgende sessie een nieuwe sectie bovenaan toe (nieuwste eerst).
 
+## 2026-12-21 — Redesign-concept uitgewerkt als Artifact (nog GEEN code gewijzigd, bewust uitgesteld tot na Apple-goedkeuring premium)
+
+**Context**: gebruiker wil een compleet nieuwe layout voor de app, maar pas uitrollen zodra Apple de premium/IAP-feature heeft goedgekeurd — want layout/navigatie-wijzigingen zitten in de JS-bundle en vereisen dus (anders dan alle `remote-content.json`-only wijzigingen deze sessie) een nieuwe `eas build` + App Store/Play Store-resubmissie. Gebruiker heeft wel expliciet gezegd dat het ontwerp/plannen nu al mag beginnen ("Je mag zeker alvast beginnen"). Referentiebeeld: screenshot van een andere app ("Petit Pocket", fan-gids voor game "Petit Planet") met een "open je mobieltje"-homescreen (4-koloms grid van gekleurde app-icoon-tegels) en een 3-tabs-onderbalk (Zoeken/Home/Profiel).
+
+**Expliciete eisen van de gebruiker** (verbatim-samenvatting):
+- Homescreen moet aanvoelen als "je mobieltje openen en de apps zien staan" — icoon-grid i.p.v. de huidige lange verticale lijst met kaarten.
+- In de kleuren van Heartopia (niet de paars/roze van het voorbeeld).
+- Rechtsonderin een **Profiel**-tab — alles wat nu met profiel te maken heeft (naam, UID, level, membership, server-keuze, taalkeuze, donkere-modus-schakelaar) gaat daar naartoe, dus weg uit Home.
+- Middenonder een **Home**-knop.
+- Linksonderin een **Zoeken**-tab — gebruiker kan bv. een gerecht zoeken en wordt direct naar die pagina geleid.
+- Het event, de weersverwachting, de dagelijkse plots (eik/fluoriet + kalenderknop) en de bubbels-voortgang moeten bovenin Home blijven staan (net als nu) — alleen het weer-blokje mag kleiner/compacter.
+
+**Wat is opgeleverd (Artifact "Heartopedia redesign", Design-canvas type, 3 gekoppelde telefoon-mockups 390×844, klikbaar doorlinkbaar)**: https://claude.ai/artifact/MdLpmvyKL7XbNeus5JjDLG
+- **Home**: header (geen server/taal/donkere-modus-knoppen meer — die staan nu in Profiel), event-kaart, compact weer-widgetje, daarna weer de 3 herkenbare kaartjes voor 🌈/☄️ regenboog&meteoor, 🌳/💎 dagelijkse plots + kalenderknop, en 📋/🫧 missies&bubbels (eerste opzet had dit te veel samengeperst tot onleesbare chips — hersteld na feedback gebruiker). Daaronder een 4-koloms icoon-grid, gegroepeerd per bestaande categorie (Hobby's 8, Extra 2, Spel 4, Premium 6 — met 🔒 op de 2 nog-vergrendelde items Meldingen/Cloud Save t.t.z. in de mockup, Overig 3).
+- **Zoeken**: zoekbalk + voorbeeldresultaten (recept/vis/zaad) die naar de juiste pagina zouden springen.
+- **Profiel**: naam/level/UID-kaart, membership-kaart, instellingenlijst (server/taal/donkere modus).
+- **Dark mode**: alle 3 schermen hebben een echte ☀️/🌙-schakelaar (via component-`state`, niet alleen een Tweaks-prop) die live omschakelt naar exact de donkere kleuren uit `src/constants/heartopia-colors.ts` (`dark`-object). Op gebruikersverzoek ook een losse PNG-screenshot van de donkere Home-mockup gestuurd (gerenderd met Playwright vanaf een losse statische HTML-kopie, niet vanaf de Artifact-runtime zelf, puur om een downloadbaar plaatje te kunnen leveren).
+
+**Nog open/niet besloten**:
+- **Zoeken is technisch het grootste nieuwe stuk werk**: op dit moment heeft geen enkele lijst (vissen/recepten/insecten/...) losse detailpagina's per item — alleen categorie-overzichtspagina's. Om echt "naar het gerecht zelf" te kunnen springen moet er óf per item een detailroute komen, óf de bestaande lijstpagina's moeten een item kunnen highlighten/scrollen-naar op basis van een query-param. Nog geen keuze gemaakt.
+- Huidige navigatie-basislijn vóór deze wijziging: `src/components/app-tabs.tsx` had maar 1 tab (Home) via `expo-router/unstable-native-tabs`'s `NativeTabs` — de 3-tabs-onderbalk is dus een netto-nieuwe toevoeging, geen herstructurering van een bestaande multi-tab-opzet.
+- Premium-sectie in de mockup toont bewust niet alles vergrendeld (zoals het Petit Pocket-voorbeeld ook maar een deel van z'n tegels als 🔒 toont) — welke premium-features straks écht een slotje krijgen in de nieuwe grid-stijl is nog niet 1-op-1 vastgelegd, volgt de bestaande `premium`-gating-logica in `src/app/(tabs)/index.tsx`.
+- **Geen regel productiecode is aangepast.** Dit is puur een visueel/interactief concept in een Artifact; de daadwerkelijke React Native-implementatie (nieuwe routes voor Zoeken/Profiel, `app-tabs.tsx` uitbreiden, Home herbouwen als grid, dark-mode-tokens hergebruiken) start pas zodra de gebruiker het ontwerp definitief goedkeurt én Apple premium heeft goedgekeurd (dan toch al een nieuwe build nodig).
+
 ## 2026-12-21 — Fix: niveau-invoerveld onleesbaar in dark mode (alle hobby-schermen)
 
 Gebruiker meldde dat het "Jouw niveau"-invoerveld (bv. bij Beeldhouwen) het ingevoerde cijfer niet goed toont. Oorzaak gevonden in `src/components/heartopia/hobby-level-box.tsx`: de 'header'-variant (het witte invoervakje bovenop de gekleurde gradient-header, gebruikt op élk hobby-scherm — vissen, insecten, vogels, beeldhouwen, etc.) had een **hardcoded witte achtergrond** (`#FFFFFF`) maar een **thema-reactieve tekstkleur** (`c.forest`). In dark mode wordt `c.forest` bijna wit (`#EAF3EA`, bedoeld voor donkere achtergronden elders in de app) — wit-op-wit, dus het cijfer was vrijwel onzichtbaar.
