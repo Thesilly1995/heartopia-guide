@@ -4,6 +4,7 @@ import { Modal, Pressable, StyleSheet, Text, TextInput, View } from 'react-nativ
 
 import { ThemeColors, useHeartopiaColors } from '@/constants/heartopia-colors';
 import { useLanguage } from '@/hooks/use-language';
+import { useServer } from '@/hooks/use-server';
 
 const ACTIVATED_KEY: Record<MembershipType, string> = {
   junior: 'heartopia:membership:junior:geactiveerd',
@@ -61,7 +62,7 @@ const STRINGS = {
     activationRewards: 'Bij activeren',
     perksLabel: 'Extra voordelen',
     activatedLabel: 'Geactiveerd op',
-    day: 'Dag', month: 'Maand', year: 'Jaar', hour: 'Uur', minute: 'Min',
+    day: 'Dag', month: 'Maand', year: 'Jaar',
     timesPurchased: 'Aantal keer gekocht',
     nowButton: 'Nu',
     saveButton: 'Opslaan',
@@ -80,7 +81,7 @@ const STRINGS = {
     activationRewards: 'On activation',
     perksLabel: 'Extra perks',
     activatedLabel: 'Activated on',
-    day: 'Day', month: 'Month', year: 'Year', hour: 'Hour', minute: 'Min',
+    day: 'Day', month: 'Month', year: 'Year',
     timesPurchased: 'Times purchased',
     nowButton: 'Now',
     saveButton: 'Save',
@@ -99,7 +100,7 @@ const STRINGS = {
     activationRewards: 'Al activar',
     perksLabel: 'Ventajas extra',
     activatedLabel: 'Activado el',
-    day: 'Día', month: 'Mes', year: 'Año', hour: 'Hora', minute: 'Min',
+    day: 'Día', month: 'Mes', year: 'Año',
     timesPurchased: 'Veces comprado',
     nowButton: 'Ahora',
     saveButton: 'Guardar',
@@ -118,7 +119,7 @@ const STRINGS = {
     activationRewards: 'Ao ativar',
     perksLabel: 'Benefícios extras',
     activatedLabel: 'Ativado em',
-    day: 'Dia', month: 'Mês', year: 'Ano', hour: 'Hora', minute: 'Min',
+    day: 'Dia', month: 'Mês', year: 'Ano',
     timesPurchased: 'Vezes comprado',
     nowButton: 'Agora',
     saveButton: 'Salvar',
@@ -137,7 +138,7 @@ const STRINGS = {
     activationRewards: "À l'activation",
     perksLabel: 'Avantages supplémentaires',
     activatedLabel: 'Activé le',
-    day: 'Jour', month: 'Mois', year: 'Année', hour: 'Heure', minute: 'Min',
+    day: 'Jour', month: 'Mois', year: 'Année',
     timesPurchased: "Nombre d'achats",
     nowButton: 'Maintenant',
     saveButton: 'Enregistrer',
@@ -156,7 +157,7 @@ const STRINGS = {
     activationRewards: 'Bei Aktivierung',
     perksLabel: 'Zusätzliche Vorteile',
     activatedLabel: 'Aktiviert am',
-    day: 'Tag', month: 'Monat', year: 'Jahr', hour: 'Std', minute: 'Min',
+    day: 'Tag', month: 'Monat', year: 'Jahr',
     timesPurchased: 'Anzahl gekauft',
     nowButton: 'Jetzt',
     saveButton: 'Speichern',
@@ -177,12 +178,17 @@ function clampCount(n: number): number {
  * Countdowns voor de twee in-game "Membership"-abonnementen (Acorn Store) — Junior
  * (zilver) en Full (goud) kunnen tegelijk actief zijn, dus elke tier heeft zijn eigen
  * onafhankelijke activatie-datum/countdown. De app kent de echte resterende tijd niet
- * (geen API) — de speler vult zelf in wanneer ze het geactiveerd hebben.
+ * (geen API) — de speler vult zelf in op welke dag ze het geactiveerd hebben.
+ *
+ * Verloopt niet op het exacte klokmoment van activeren, maar op de dagelijkse
+ * reset (06:00 servertijd, zelfde grens als `currentDailyResetKey`) — vandaar dat
+ * alleen een datum wordt gevraagd, geen tijdstip (zie `remainingMsFor`).
  */
 export function MembershipCard() {
   const colors = useHeartopiaColors();
   const styles = useMemo(() => makeStyles(colors), [colors]);
   const { language } = useLanguage();
+  const { server } = useServer();
   const s = STRINGS[language];
   const [activatedAt, setActivatedAtState] = useState<Record<MembershipType, string | null>>({ junior: null, full: null });
   const [count, setCount] = useState<Record<MembershipType, number>>({ junior: 1, full: 1 });
@@ -191,8 +197,6 @@ export function MembershipCard() {
   const [day, setDay] = useState('');
   const [month, setMonth] = useState('');
   const [year, setYear] = useState('');
-  const [hour, setHour] = useState('');
-  const [minute, setMinute] = useState('');
   const [now, setNow] = useState(() => Date.now());
 
   useEffect(() => {
@@ -230,11 +234,22 @@ export function MembershipCard() {
     return () => clearInterval(interval);
   }, []);
 
+  /**
+   * Verloopt op de 06:00-servertijd-reset, niet op het letterlijke klokmoment van
+   * activeren (community-feedback: "the GAMG membership expiration is following
+   * the game reset time"). `activatedAt` wordt opgeslagen als UTC-middernacht van
+   * de ingevulde dag; die dag + `totalDays` levert de 06:00-grens op in het
+   * "servertijd-als-UTC"-coördinatenstelsel van `serverNow`, waarna we er de
+   * serveroffset weer vanaf trekken om het échte (absolute) verloopmoment te krijgen.
+   */
   const remainingMsFor = (type: MembershipType): number | null => {
     const iso = activatedAt[type];
     if (!iso) return null;
     const totalDays = TIERS[type].days * count[type];
-    const expiresAt = new Date(iso).getTime() + totalDays * 24 * 3600000;
+    const activated = new Date(iso);
+    const activationBoundaryShifted = Date.UTC(activated.getUTCFullYear(), activated.getUTCMonth(), activated.getUTCDate(), 6, 0, 0, 0);
+    const expirationBoundaryShifted = activationBoundaryShifted + totalDays * 24 * 3600000;
+    const expiresAt = expirationBoundaryShifted - server.offsetHours * 3600000;
     return expiresAt - now;
   };
 
@@ -252,19 +267,15 @@ export function MembershipCard() {
     setDay(pad2(d.getDate()));
     setMonth(pad2(d.getMonth() + 1));
     setYear(String(d.getFullYear()));
-    setHour(pad2(d.getHours()));
-    setMinute(pad2(d.getMinutes()));
   };
 
   const openModal = (type: MembershipType) => {
     const iso = activatedAt[type];
     if (iso) {
       const d = new Date(iso);
-      setDay(pad2(d.getDate()));
-      setMonth(pad2(d.getMonth() + 1));
-      setYear(String(d.getFullYear()));
-      setHour(pad2(d.getHours()));
-      setMinute(pad2(d.getMinutes()));
+      setDay(pad2(d.getUTCDate()));
+      setMonth(pad2(d.getUTCMonth() + 1));
+      setYear(String(d.getUTCFullYear()));
     } else {
       fillNow();
     }
@@ -274,7 +285,7 @@ export function MembershipCard() {
 
   const save = async () => {
     if (!modalType) return;
-    const parsed = new Date(Number(year), Number(month) - 1, Number(day), Number(hour), Number(minute));
+    const parsed = new Date(Date.UTC(Number(year), Number(month) - 1, Number(day)));
     if (isNaN(parsed.getTime())) return;
     const iso = parsed.toISOString();
     const clampedCount = clampCount(countDraft);
@@ -422,16 +433,6 @@ export function MembershipCard() {
                   <View style={[styles.dateField, styles.dateFieldWide]}>
                     <Text style={styles.dateFieldLabel}>{s.year}</Text>
                     <TextInput value={year} onChangeText={setYear} keyboardType="number-pad" maxLength={4} selectTextOnFocus style={styles.dateInput} />
-                  </View>
-                </View>
-                <View style={styles.dateRow}>
-                  <View style={styles.dateField}>
-                    <Text style={styles.dateFieldLabel}>{s.hour}</Text>
-                    <TextInput value={hour} onChangeText={setHour} keyboardType="number-pad" maxLength={2} selectTextOnFocus style={styles.dateInput} />
-                  </View>
-                  <View style={styles.dateField}>
-                    <Text style={styles.dateFieldLabel}>{s.minute}</Text>
-                    <TextInput value={minute} onChangeText={setMinute} keyboardType="number-pad" maxLength={2} selectTextOnFocus style={styles.dateInput} />
                   </View>
                 </View>
 
