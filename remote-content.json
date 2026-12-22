@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-11-21T12:02:50Z",
+  "updatedAt": "2026-12-22T12:56:21Z",
   "dailyPlotsCalendar": [
     {"date": "2026-08-09", "oakPlotNl": "Plot 6", "oakPlotEn": "Plot 6", "fluoritePlotNl": "Plot 11", "fluoritePlotEn": "Plot 11", "oakPlotEs": "Parcela 6", "oakPlotPt": "Lote 6", "fluoritePlotEs": "Parcela 11", "fluoritePlotPt": "Lote 11"},
     {"date": "2026-08-10", "oakPlotNl": "Plot 2", "oakPlotEn": "Plot 2", "fluoritePlotNl": "Plot 7", "fluoritePlotEn": "Plot 7", "oakPlotEs": "Parcela 2", "oakPlotPt": "Lote 2", "fluoritePlotEs": "Parcela 7", "fluoritePlotPt": "Lote 7"},
@@ -413,17 +413,18 @@
   ],
   "rainbowSpotsUpdatedAt": "2026-12-19T07:42:44Z",
   "meteorSpots": [
-    {"num": 1, "x": 22.2, "y": 26.2, "underwater": false, "descriptionNl": "Locatie 1", "descriptionEn": "Location 1", "descriptionEs": "Ubicación 1", "descriptionPt": "Local 1", "descriptionFr": "Emplacement 1", "descriptionDe": "Standort 1"},
-    {"num": 2, "x": 27, "y": 18, "underwater": false, "descriptionNl": "Locatie 2", "descriptionEn": "Location 2", "descriptionEs": "Ubicación 2", "descriptionPt": "Local 2", "descriptionFr": "Emplacement 2", "descriptionDe": "Standort 2"},
-    {"num": 3, "x": 23, "y": 7.6, "underwater": false, "descriptionNl": "Locatie 3", "descriptionEn": "Location 3", "descriptionEs": "Ubicación 3", "descriptionPt": "Local 3", "descriptionFr": "Emplacement 3", "descriptionDe": "Standort 3"},
-    {"num": 4, "x": 36.3, "y": 16.1, "underwater": false, "descriptionNl": "Locatie 4", "descriptionEn": "Location 4", "descriptionEs": "Ubicación 4", "descriptionPt": "Local 4", "descriptionFr": "Emplacement 4", "descriptionDe": "Standort 4"},
-    {"num": 5, "x": 41, "y": 14.1, "underwater": false, "descriptionNl": "Locatie 5", "descriptionEn": "Location 5", "descriptionEs": "Ubicación 5", "descriptionPt": "Local 5", "descriptionFr": "Emplacement 5", "descriptionDe": "Standort 5"},
-    {"num": 6, "x": 47.9, "y": 18, "underwater": false, "descriptionNl": "Locatie 6", "descriptionEn": "Location 6", "descriptionEs": "Ubicación 6", "descriptionPt": "Local 6", "descriptionFr": "Emplacement 6", "descriptionDe": "Standort 6"},
-    {"num": 7, "x": 52.9, "y": 23.7, "underwater": false, "descriptionNl": "Locatie 7", "descriptionEn": "Location 7", "descriptionEs": "Ubicación 7", "descriptionPt": "Local 7", "descriptionFr": "Emplacement 7", "descriptionDe": "Standort 7"},
-    {"num": 8, "x": 55.5, "y": 30.8, "underwater": false, "descriptionNl": "Locatie 8", "descriptionEn": "Location 8", "descriptionEs": "Ubicación 8", "descriptionPt": "Local 8", "descriptionFr": "Emplacement 8", "descriptionDe": "Standort 8"},
-    {"num": 9, "x": 61.9, "y": 32.2, "underwater": false, "descriptionNl": "Locatie 9", "descriptionEn": "Location 9", "descriptionEs": "Ubicación 9", "descriptionPt": "Local 9", "descriptionFr": "Emplacement 9", "descriptionDe": "Standort 9"}
+    {"num": 1, "x": 43.6, "y": 21.3, "underwater": false, "descriptionNl": "Locatie 1", "descriptionEn": "Location 1", "descriptionEs": "Ubicación 1", "descriptionPt": "Local 1", "descriptionFr": "Emplacement 1", "descriptionDe": "Standort 1"},
+    {"num": 2, "x": 39.8, "y": 28.8, "underwater": false, "descriptionNl": "Locatie 2", "descriptionEn": "Location 2", "descriptionEs": "Ubicación 2", "descriptionPt": "Local 2", "descriptionFr": "Emplacement 2", "descriptionDe": "Standort 2"},
+    {"num": 3, "x": 28.9, "y": 29, "underwater": false, "descriptionNl": "Locatie 3", "descriptionEn": "Location 3", "descriptionEs": "Ubicación 3", "descriptionPt": "Local 3", "descriptionFr": "Emplacement 3", "descriptionDe": "Standort 3"},
+    {"num": 4, "x": 20.8, "y": 30.5, "underwater": false, "descriptionNl": "Locatie 4", "descriptionEn": "Location 4", "descriptionEs": "Ubicación 4", "descriptionPt": "Local 4", "descriptionFr": "Emplacement 4", "descriptionDe": "Standort 4"},
+    {"num": 5, "x": 23.8, "y": 9.8, "underwater": false, "descriptionNl": "Locatie 5", "descriptionEn": "Location 5", "descriptionEs": "Ubicación 5", "descriptionPt": "Local 5", "descriptionFr": "Emplacement 5", "descriptionDe": "Standort 5"},
+    {"num": 6, "x": 35.1, "y": 15.9, "underwater": false, "descriptionNl": "Locatie 6", "descriptionEn": "Location 6", "descriptionEs": "Ubicación 6", "descriptionPt": "Local 6", "descriptionFr": "Emplacement 6", "descriptionDe": "Standort 6"},
+    {"num": 7, "x": 46.9, "y": 18.2, "underwater": false, "descriptionNl": "Locatie 7", "descriptionEn": "Location 7", "descriptionEs": "Ubicación 7", "descriptionPt": "Local 7", "descriptionFr": "Emplacement 7", "descriptionDe": "Standort 7"},
+    {"num": 8, "x": 60.7, "y": 25.5, "underwater": false, "descriptionNl": "Locatie 8", "descriptionEn": "Location 8", "descriptionEs": "Ubicación 8", "descriptionPt": "Local 8", "descriptionFr": "Emplacement 8", "descriptionDe": "Standort 8"},
+    {"num": 9, "x": 65.4, "y": 32, "underwater": false, "descriptionNl": "Locatie 9", "descriptionEn": "Location 9", "descriptionEs": "Ubicación 9", "descriptionPt": "Local 9", "descriptionFr": "Emplacement 9", "descriptionDe": "Standort 9"},
+    {"num": 10, "x": 47, "y": 27.6, "underwater": false, "isDoris": true, "descriptionNl": "Doris", "descriptionEn": "Doris", "descriptionEs": "Doris", "descriptionPt": "Doris", "descriptionFr": "Doris", "descriptionDe": "Doris"}
   ],
-  "meteorSpotsUpdatedAt": "2026-12-14T13:48:59Z",
+  "meteorSpotsUpdatedAt": "2026-12-22T12:56:21Z",
   "bubbleWeek": {
     "weekLabelNl": "Deze week (19 - 25 dec 2026)",
     "weekLabelEn": "This week (Dec 19 - 25, 2026)",
