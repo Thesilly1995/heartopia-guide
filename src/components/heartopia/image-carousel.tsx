@@ -1,5 +1,6 @@
+import type { ImageProps } from 'expo-image';
 import { useState } from 'react';
-import { ImageSourcePropType, LayoutChangeEvent, NativeScrollEvent, NativeSyntheticEvent, ScrollView, StyleSheet, View } from 'react-native';
+import { LayoutChangeEvent, NativeScrollEvent, NativeSyntheticEvent, ScrollView, StyleSheet, View } from 'react-native';
 
 import { ThemeColors, useHeartopiaColors } from '@/constants/heartopia-colors';
 import { ZoomableImage } from '@/components/heartopia/zoomable-image';
@@ -10,7 +11,7 @@ import { ZoomableImage } from '@/components/heartopia/zoomable-image';
  * steeds zoals gewoonlijk. Paginabreedte wordt gemeten i.p.v. aangenomen,
  * zodat dit op elk schermformaat/elke kaartbreedte klopt.
  */
-export function ImageCarousel({ sources, aspectRatio }: { sources: ImageSourcePropType[]; aspectRatio: number }) {
+export function ImageCarousel({ sources, aspectRatio }: { sources: ImageProps['source'][]; aspectRatio: number }) {
   const colors = useHeartopiaColors();
   const styles = makeStyles(colors);
   const [pageWidth, setPageWidth] = useState(0);

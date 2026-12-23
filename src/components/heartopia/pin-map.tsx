@@ -1,6 +1,6 @@
-import { Image } from 'expo-image';
+import { Image, ImageProps } from 'expo-image';
 import { useEffect, useMemo, useState } from 'react';
-import { Dimensions, ImageSourcePropType, Modal, Platform, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Dimensions, Modal, Platform, Pressable, StyleSheet, Text, View } from 'react-native';
 import { Gesture, GestureDetector, GestureHandlerRootView } from 'react-native-gesture-handler';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import Animated, { runOnJS, useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
@@ -39,7 +39,7 @@ export function PinMap({
   pinColor,
   emptyText,
 }: {
-  source: ImageSourcePropType;
+  source: ImageProps['source'];
   aspectRatio: number;
   pins: MapPin[];
   checked: Record<number, boolean>;

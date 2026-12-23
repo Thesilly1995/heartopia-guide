@@ -82,7 +82,7 @@ export default function WildeIngredientenScreen() {
                 </View>
               )}
             </View>
-          ) : null
+          ) : undefined
         }
         renderItem={({ item }) => (
           <View style={styles.card}>
