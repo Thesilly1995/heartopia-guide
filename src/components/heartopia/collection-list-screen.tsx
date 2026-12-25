@@ -125,7 +125,7 @@ export function CollectionListScreen({
         data={visibleItems}
         keyExtractor={(item) => item.name}
         contentContainerStyle={styles.listContent}
-        ListHeaderComponent={disclaimer ? <DisclaimerBox text={disclaimer} /> : null}
+        ListHeaderComponent={disclaimer ? <DisclaimerBox text={disclaimer} /> : undefined}
         renderItem={({ item }) => {
           const isCollected = collected[item.name];
           return (

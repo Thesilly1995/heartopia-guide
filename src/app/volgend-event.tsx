@@ -130,7 +130,7 @@ export default function NextEventScreen() {
               {prepImage && <ZoomableImage source={prepImage.source} aspectRatio={prepImage.aspectRatio} />}
             </View>
           }
-          ListEmptyComponent={hasPrepContent ? null : <Text style={styles.emptyText}>{s.empty}</Text>}
+          ListEmptyComponent={hasPrepContent ? undefined : <Text style={styles.emptyText}>{s.empty}</Text>}
           renderItem={({ item }) => (
             <View style={styles.card}>
               <View style={styles.topRow}>

@@ -24,7 +24,7 @@ export interface WeekForecastEntry {
   weekdayLabel: string;
 }
 
-const EMOJI: Record<WeekForecastKind, string> = {
+export const EMOJI: Record<WeekForecastKind, string> = {
   normal: '⛅',
   rain: '🌧️',
   rainbow: '🌈',
@@ -34,7 +34,7 @@ const EMOJI: Record<WeekForecastKind, string> = {
   snow: '❄️',
 };
 
-const LABELS = {
+export const LABELS = {
   nl: {
     normal: 'Niks bijzonders',
     rain: 'Regen',

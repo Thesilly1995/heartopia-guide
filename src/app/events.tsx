@@ -432,7 +432,7 @@ export default function EventsScreen() {
             )}
           </View>
         }
-        ListEmptyComponent={tab === 'insects' && eventInsects.length === 0 ? null : <Text style={styles.emptyText}>{s.empty}</Text>}
+        ListEmptyComponent={tab === 'insects' && eventInsects.length === 0 ? undefined : <Text style={styles.emptyText}>{s.empty}</Text>}
         renderItem={({ item }) => (
           <View style={styles.card}>
             <View style={styles.topRow}>

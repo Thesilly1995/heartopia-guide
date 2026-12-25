@@ -1,4 +1,5 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import type { ImageProps } from 'expo-image';
 import { LinearGradient } from 'expo-linear-gradient';
 import { router } from 'expo-router';
 import { useEffect, useMemo, useRef, useState } from 'react';
@@ -51,7 +52,7 @@ export interface HobbySubTab {
   /** Max hobby-niveau voor déze subtab specifiek (bv. Zand/Sneeuw/Pompoen bij Beeldhouwen hebben elk hun eigen niveau). */
   levelCap?: number;
   /** Toont, i.p.v. de normale gefilterde lijst, één losse afbeelding (bv. een community-gids) — zoek/filter-chips worden dan verborgen. */
-  imageContent?: { image: ImageSourcePropType; aspectRatio: number; premiumLocked?: boolean };
+  imageContent?: { image: ImageProps['source']; aspectRatio: number; premiumLocked?: boolean };
 }
 
 const PROGRESS_FILTERS = ['all', 'undiscovered', 'notFiveStar', 1, 2, 3, 4, 5, 'noMastery'] as const;
