@@ -5,11 +5,11 @@ const STORAGE_KEY = 'heartopia:hobbyniveaus';
 
 /** Max niveau per hobby, door de gebruiker bevestigd (dec 2026). Gedeeld tussen de home-tegel en het eigen tabblad van de hobby. */
 export const HOBBY_LEVEL_MAX = {
-  vissen: 14,
+  vissen: 15,
   koken: 13,
-  tuinieren: 13,
-  insecten: 14,
-  vogels: 14,
+  tuinieren: 15,
+  insecten: 15,
+  vogels: 15,
   ocean_cleanup: 10,
 } as const;
 
