@@ -72,6 +72,8 @@ const FLOWER_IMAGES: Record<string, ImageSourcePropType> = {
   Hyacinth: require('@/assets/images/flowers/hyacinth.png'),
   'Moth Orchid': require('@/assets/images/flowers/moth-orchid.png'),
   Cranesbill: require('@/assets/images/flowers/cranesbill.png'),
+  Canna: require('@/assets/images/flowers/canna.png'),
+  Cornflower: require('@/assets/images/flowers/cornflower.png'),
 };
 
 const FLOWER_GROW_TIME_BY_LANG = (r: FlowerRaw, language: Language) =>

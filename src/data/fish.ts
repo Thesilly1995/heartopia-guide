@@ -170,6 +170,8 @@ const FISH_IMAGES: Record<string, ImageSourcePropType> = {
   'White-Faced Surgeonfish': require('@/assets/images/fish/white-faced-surgeonfish.png'),
   'Azure Demoiselle': require('@/assets/images/fish/azure-demoiselle.png'),
   'Blue-and-Yellow Wrasse': require('@/assets/images/fish/blue-and-yellow-wrasse.png'),
+  Arapaima: require('@/assets/images/fish/arapaima.png'),
+  'Manta Ray': require('@/assets/images/fish/manta-ray.png'),
   Barbel: require('@/assets/images/fish/barbel.png'),
   Beltfish: require('@/assets/images/fish/beltfish.png'),
   'Common Bleak': require('@/assets/images/fish/common-bleak.png'),

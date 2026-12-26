@@ -93,6 +93,8 @@ const BIRD_IMAGES: Record<string, ImageSourcePropType> = {
   Smew: require('@/assets/images/birds/smew.png'),
   'Snowy Owl': require('@/assets/images/birds/snowy-owl.png'),
   'Spectacled Owl': require('@/assets/images/birds/spectacled-owl.png'),
+  'Fairy Pitta': require('@/assets/images/birds/fairy-pitta.png'),
+  'Keel-billed Toucan': require('@/assets/images/birds/keel-billed-toucan.png'),
   'Stock Dove': require('@/assets/images/birds/stock-dove.png'),
   Tern: require('@/assets/images/birds/tern.png'),
   'Verditer Flycatcher': require('@/assets/images/birds/verditer-flycatcher.png'),

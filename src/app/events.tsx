@@ -1,6 +1,6 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useEffect, useMemo, useState } from 'react';
-import { FlatList, StyleSheet, Text, View } from 'react-native';
+import { FlatList, Image, ImageSourcePropType, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { DisclaimerBox } from '@/components/heartopia/disclaimer-box';
@@ -198,12 +198,24 @@ const STRINGS = {
 type EventItem = {
   name: string;
   emoji: string;
+  image?: ImageSourcePropType;
   spot?: string;
   note?: string | null;
   ingredients?: string[];
   gold?: (number | null)[] | null;
   tokens?: (number | null)[] | null;
   price?: number | null;
+};
+
+/** Illustraties voor event-exclusieve vissen/insecten/bloemen (op naam-EN, los van de event-rotatie). */
+const EVENT_SIGHTING_IMAGES: Record<string, ImageSourcePropType> = {
+  'Red Water Hyacinth': require('@/assets/images/flowers/red-water-hyacinth.png'),
+  'Pictograph Spodoptera': require('@/assets/images/insects/pictograph-spodoptera.png'),
+  'Longan Lanternfly': require('@/assets/images/insects/longan-lanternfly.png'),
+  'Violin Beetle': require('@/assets/images/insects/violin-beetle.png'),
+  'Golden Comb Tortoise Beetle': require('@/assets/images/insects/golden-comb-tortoise-beetle.png'),
+  'Poodle Moth': require('@/assets/images/insects/poodle-moth.png'),
+  'Horn Box Puffer': require('@/assets/images/fish/horn-box-puffer.png'),
 };
 
 function mapSighting(item: RemoteEventSighting, language: Language): EventItem {
@@ -215,6 +227,7 @@ function mapSighting(item: RemoteEventSighting, language: Language): EventItem {
     spot,
     note,
     emoji: item.emoji,
+    image: EVENT_SIGHTING_IMAGES[item.nameEn],
     gold: item.gold,
     tokens: item.tokens,
   };
@@ -447,7 +460,11 @@ export default function EventsScreen() {
           <View style={styles.card}>
             <View style={styles.topRow}>
               <View style={styles.emojiBadge}>
-                <Text style={styles.emoji}>{item.emoji}</Text>
+                {item.image ? (
+                  <Image source={item.image} style={styles.emojiImage} resizeMode="contain" />
+                ) : (
+                  <Text style={styles.emoji}>{item.emoji}</Text>
+                )}
               </View>
               <View style={styles.cardText}>
                 <Text style={styles.cardTitle} numberOfLines={1}>
@@ -508,6 +525,7 @@ function makeStyles(c: ThemeColors) {
     topRow: { flexDirection: 'row', alignItems: 'center', gap: 12 },
     emojiBadge: { width: 40, height: 40, borderRadius: 20, backgroundColor: c.iconBg, alignItems: 'center', justifyContent: 'center' },
     emoji: { fontSize: 18 },
+    emojiImage: { width: 34, height: 34 },
     cardText: { flex: 1 },
     cardTitle: { fontSize: 15, fontWeight: '700', color: c.forest },
     starsText: { fontSize: 12, fontWeight: '700', color: c.yellow, marginTop: 2 },
