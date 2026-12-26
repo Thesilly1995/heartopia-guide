@@ -2,6 +2,17 @@
 
 Doel van dit bestand: een nieuwe Claude-chat kan dit lezen om snel te snappen wat er al is gebouwd, welke keuzes zijn gemaakt, en wat er nog open staat. Voeg bij een volgende sessie een nieuwe sectie bovenaan toe (nieuwste eerst).
 
+## 2026-12-26 — Event Whimsy Business Wave: Horn Box Puffer, 5 insecten + eerste event-bloem (PR #454)
+
+Gebruiker stuurde 3 community-screenshots ("Seasonal Limited Insects/Fish", "*Limited flowers") met data voor het huidige event. Bevestigd door gebruiker: het huidige event is **Whimsy Business Wave** (19 dec 2026 – 30 jan 2027, niet My Little Pony — dat was al afgelopen, stond al goed in `remote-content.json`).
+
+- **Vissen** (`event.fish`): van de 4 vissen in het plaatje stonden er al 3 in de data (Golden Bristlenose Pleco = "golden bearded fish", Medaka = "observe the blue medaka" — bleek een knoptekst, geen naam, Golden Pink Guppy, Sky Blue Ribbon Guppy = "Ribbon Guppy"). Alleen **Horn Box Puffer** (NEW-badge in het plaatje) was nieuw, toegevoegd met prijzen berekend via de in het plaatje vermelde multiplier (2★=1★×1.5 naar beneden afgerond, 3★=×2, 4★=×4, 5★=×8 — zelfde patroon als de al bestaande Golden Bristlenose Pleco-rij, geverifieerd).
+- **Insecten** (`event.insects`, stond nog leeg): Pictograph Spodoptera, Longan Lanternfly (naam gecorrigeerd — het plaatje toonde "Longan Chicken", een letterlijke machine-vertaling van 龙眼鸡, de Chinese naam voor een lantaarndrager-insect/lanternfly; gebruiker gaf expliciet toestemming om duidelijke vertaalfouten zelf te corrigeren), Violin Beetle, Golden Comb Tortoise Beetle, en Poodle Moth (nog vergrendeld — "Special Oddity Beetle Event", pas vrij in week 3 van fashion season, prijzen daarom bewust op `null`).
+- **Nieuwe "flowers"-categorie in het event-schema**: events hadden tot nu toe nooit een eigen bloem-sectie. `RemoteEventOverride`/`RemoteEventArchiveEntry` (`src/lib/remote-content.ts`) en het Events-scherm (`src/app/events.tsx`) uitgebreid met een volwaardige `flowers`-tab (zelfde opzet als Vissen: naam/spot/note/emoji/goud+token-sterrentabel, eigen AsyncStorage-sterren-key `heartopia:event:bloemen:stars`). Eerste gebruik: **Red Water Hyacinth** (Eichhornia crassipes) — volledige 1-5★ prijstabel was al compleet aangeleverd in het plaatje, dus geen multiplier-berekening nodig.
+- **Bewuste keuze**: de permanente Flowers-cataloguspagina zelf (`flowers.ts`) is NIET aangepast — dit is event-exclusieve content, hoort dus in het Events-scherm, niet in de permanente bloemenlijst.
+
+**Les voor vervolgsessies**: community-screenshots van Chinese bronnen bevatten soms machine-vertaalfouten die evident zijn (een UI-knoptekst die als itemnaam wordt gelezen, een letterlijke woord-voor-woord vertaling van een soortnaam) — bij twijfel navragen bij de gebruiker of zelf corrigeren mag, niet blind overnemen.
+
 ## 2026-12-25 — Dagelijkse codes-check, Iris-bloem, Pinguïn-terugkeer + kaartpin, level 14/15-content
 
 **Dagelijkse codes-check (nieuwe scheduled task)**: op verzoek een dagelijkse Routine ingepland (cron `13 8 * * *` UTC, self-bind op deze sessie, `trig_01FMye7kySQ4fhWzzVsoxrSL`) die https://heartopia.life/codes/#active-codes ophaalt, vergelijkt met `remote-content.json`, en alleen bij een nieuwe code een PR aanmaakt — blijft stil (geen melding) als er niets nieuws is. Eerste run (nog dezelfde dag) bevestigde: alle 10 actieve codes op de site stonden al in `remote-content.json`, dus terecht stille noop.
