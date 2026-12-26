@@ -103,6 +103,9 @@ const INSECT_IMAGES: Record<string, ImageSourcePropType> = {
   'Scarce Morpho': require('@/assets/images/insects/scarce-morpho.png'),
   'Glasswing Butterfly': require('@/assets/images/insects/glasswing-butterfly.png'),
   'Green Snail': require('@/assets/images/insects/green-snail.png'),
+  'Dingy Skipper': require('@/assets/images/insects/dingy-skipper.png'),
+  'Red Rose Stick Insect': require('@/assets/images/insects/red-rose-stick-insect.png'),
+  'Thin-winged Cicada': require('@/assets/images/insects/thin-winged-cicada.png'),
 };
 
 interface InsectRaw {
