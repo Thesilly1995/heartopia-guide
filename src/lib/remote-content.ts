@@ -151,6 +151,8 @@ export interface RemoteEventOverride {
   birds: RemoteEventSighting[];
   recipes: RemoteEventRecipe[];
   insects: RemoteEventSighting[];
+  /** Optioneel — tijdelijke event-bloemen (zeldzaam, de meeste events hebben geen eigen bloem). */
+  flowers?: RemoteEventSighting[];
   /** Optioneel — tijdelijke verzamelbare event-ingrediënten (zie `RemoteEventIngredient`). */
   ingredients?: RemoteEventIngredient[];
 }
@@ -177,6 +179,7 @@ export interface RemoteEventArchiveEntry {
   fish?: RemoteEventSighting[];
   birds?: RemoteEventSighting[];
   insects?: RemoteEventSighting[];
+  flowers?: RemoteEventSighting[];
   recipes?: RemoteEventRecipe[];
   ingredients?: RemoteEventIngredient[];
 }

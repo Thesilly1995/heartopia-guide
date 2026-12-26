@@ -24,6 +24,7 @@ const STORAGE_KEY_BY_TAB: Record<string, string> = {
   birds: 'heartopia:vogels:stars',
   recipes: 'heartopia:koken:stars',
   insects: 'heartopia:insecten:stars',
+  flowers: 'heartopia:event:bloemen:stars',
 };
 const LEGACY_STORAGE_KEY = 'heartopia:event:sterren';
 
@@ -81,6 +82,7 @@ const STRINGS = {
     birds: 'Vogels',
     recipes: 'Recepten',
     insects: 'Insecten',
+    flowers: 'Bloemen',
     ingredients: 'Wilde ingrediënten',
     bestResult: 'Hoogste resultaat',
     totalStars: 'Totaal verzameld',
@@ -100,6 +102,7 @@ const STRINGS = {
     birds: 'Birds',
     recipes: 'Recipes',
     insects: 'Insects',
+    flowers: 'Flowers',
     ingredients: 'Wild Ingredients',
     bestResult: 'Best result',
     totalStars: 'Total collected',
@@ -119,6 +122,7 @@ const STRINGS = {
     birds: 'Aves',
     recipes: 'Recetas',
     insects: 'Insectos',
+    flowers: 'Flores',
     ingredients: 'Ingredientes Silvestres',
     bestResult: 'Mejor resultado',
     totalStars: 'Total conseguido',
@@ -138,6 +142,7 @@ const STRINGS = {
     birds: 'Pássaros',
     recipes: 'Receitas',
     insects: 'Insetos',
+    flowers: 'Flores',
     ingredients: 'Ingredientes Selvagens',
     bestResult: 'Melhor resultado',
     totalStars: 'Total conquistado',
@@ -157,6 +162,7 @@ const STRINGS = {
     birds: 'Oiseaux',
     recipes: 'Recettes',
     insects: 'Insectes',
+    flowers: 'Fleurs',
     ingredients: 'Ingrédients Sauvages',
     bestResult: 'Meilleur résultat',
     totalStars: 'Total obtenu',
@@ -176,6 +182,7 @@ const STRINGS = {
     birds: 'Vögel',
     recipes: 'Rezepte',
     insects: 'Insekten',
+    flowers: 'Blumen',
     ingredients: 'Wilde Zutaten',
     bestResult: 'Bestes Ergebnis',
     totalStars: 'Insgesamt gesammelt',
@@ -257,6 +264,7 @@ export default function EventsScreen() {
   const eventBirds = remoteEvent ? remoteEvent.birds.map((item) => mapSighting(item, language)) : bundledEventBirds;
   const eventRecipes = remoteEvent ? remoteEvent.recipes.map((item) => mapRecipe(item, language)) : bundledEventRecipes;
   const eventInsects = remoteEvent ? remoteEvent.insects.map((item) => mapSighting(item, language)) : bundledEventInsects;
+  const eventFlowers = remoteEvent?.flowers ? remoteEvent.flowers.map((item) => mapSighting(item, language)) : [];
   const eventIngredients = remoteEvent?.ingredients ? remoteEvent.ingredients.map((item) => mapIngredient(item, language)) : [];
   const eventMeta = useCurrentEventMeta();
   const subtitle = `${eventMeta.emoji} ${eventMeta.name} · ${eventMeta.dates}`;
@@ -267,6 +275,7 @@ export default function EventsScreen() {
     { key: 'birds', label: s.birds, items: eventBirds },
     { key: 'recipes', label: s.recipes, items: eventRecipes },
     { key: 'insects', label: s.insects, items: eventInsects },
+    { key: 'flowers', label: s.flowers, items: eventFlowers },
     { key: 'ingredients', label: s.ingredients, items: eventIngredients },
   ];
 
@@ -376,6 +385,7 @@ export default function EventsScreen() {
     { key: 'birds', emoji: '🐦', label: s.birds, items: eventBirds },
     { key: 'recipes', emoji: '🍲', label: s.recipes, items: eventRecipes },
     { key: 'insects', emoji: '🦋', label: s.insects, items: eventInsects },
+    { key: 'flowers', emoji: '🌸', label: s.flowers, items: eventFlowers },
   ].map((c) => {
     const starsForCat = overviewStars[c.key] || {};
     const total = c.items.reduce((sum, item) => sum + (starsForCat[item.name] || 0), 0);
