@@ -216,6 +216,10 @@ const EVENT_SIGHTING_IMAGES: Record<string, ImageSourcePropType> = {
   'Golden Comb Tortoise Beetle': require('@/assets/images/insects/golden-comb-tortoise-beetle.png'),
   'Poodle Moth': require('@/assets/images/insects/poodle-moth.png'),
   'Horn Box Puffer': require('@/assets/images/fish/horn-box-puffer.png'),
+  'Golden Bristlenose Pleco': require('@/assets/images/fish/golden-bristlenose-pleco.png'),
+  Medaka: require('@/assets/images/fish/medaka.png'),
+  'Golden Pink Guppy': require('@/assets/images/fish/golden-pink-guppy.png'),
+  'Sky Blue Ribbon Guppy': require('@/assets/images/fish/sky-blue-ribbon-guppy.png'),
 };
 
 function mapSighting(item: RemoteEventSighting, language: Language): EventItem {
