@@ -1,5 +1,6 @@
 import { EventGroup, EventGroupItem } from '@/components/heartopia/event-groups-list';
 import { Language } from '@/hooks/use-language';
+import { EVENT_SIGHTING_IMAGES } from '@/lib/event-sighting-images';
 import { RemoteEventArchiveEntry, RemoteEventOverride, RemoteEventRecipe, RemoteEventSighting } from '@/lib/remote-content';
 
 /** Eigen icoon per event (op naam, want die is taal-onafhankelijk), anders de generieke standaard. */
@@ -38,7 +39,7 @@ function localizedSighting(item: RemoteEventSighting, language: Language): Event
   const name = language === 'es' ? item.nameEs ?? item.nameEn : language === 'pt' ? item.namePt ?? item.nameEn : language === 'fr' ? item.nameFr ?? item.nameEn : language === 'de' ? item.nameDe ?? item.nameEn : language === 'en' ? item.nameEn : item.nameNl;
   const spot = language === 'es' ? item.spotEs ?? item.spotEn : language === 'pt' ? item.spotPt ?? item.spotEn : language === 'fr' ? item.spotFr ?? item.spotEn : language === 'de' ? item.spotDe ?? item.spotEn : language === 'en' ? item.spotEn : item.spotNl;
   const note = language === 'es' ? item.noteEs ?? item.noteEn : language === 'pt' ? item.notePt ?? item.noteEn : language === 'fr' ? item.noteFr ?? item.noteEn : language === 'de' ? item.noteDe ?? item.noteEn : language === 'en' ? item.noteEn : item.noteNl;
-  return { name, spot, note, emoji: item.emoji };
+  return { name, spot, note, emoji: item.emoji, image: EVENT_SIGHTING_IMAGES[item.nameEn] };
 }
 
 function localizedRecipe(item: RemoteEventRecipe, language: Language): EventGroupItem {

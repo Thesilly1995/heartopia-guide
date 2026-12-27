@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Image, ImageSourcePropType, Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { StarRow } from '@/components/heartopia/star-row';
 import { ThemeColors, useHeartopiaColors } from '@/constants/heartopia-colors';
@@ -7,6 +7,7 @@ import { ThemeColors, useHeartopiaColors } from '@/constants/heartopia-colors';
 export interface EventGroupItem {
   name: string;
   emoji: string;
+  image?: ImageSourcePropType;
   spot?: string;
   note?: string | null;
   ingredients?: string[];
@@ -72,7 +73,11 @@ export function EventGroupsList({
                 <View key={item.name} style={styles.card}>
                   <View style={styles.cardHeader}>
                     <View style={styles.emojiBadge}>
-                      <Text style={styles.emoji}>{item.emoji}</Text>
+                      {item.image ? (
+                        <Image source={item.image} style={styles.emojiImage} resizeMode="contain" />
+                      ) : (
+                        <Text style={styles.emoji}>{item.emoji}</Text>
+                      )}
                     </View>
                     <Text style={styles.cardTitle} numberOfLines={1}>
                       {item.name}
@@ -117,6 +122,7 @@ function makeStyles(c: ThemeColors) {
     cardHeader: { flexDirection: 'row', alignItems: 'center', gap: 10 },
     emojiBadge: { width: 36, height: 36, borderRadius: 18, backgroundColor: c.iconBg, alignItems: 'center', justifyContent: 'center' },
     emoji: { fontSize: 16 },
+    emojiImage: { width: 30, height: 30 },
     cardTitle: { fontSize: 14, fontWeight: '600', color: c.forest, flexShrink: 1 },
     detail: { fontSize: 11, color: c.forestSoft, marginTop: 6 },
     ingredientRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 6, marginTop: 6 },
