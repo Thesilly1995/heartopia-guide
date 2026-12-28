@@ -8,12 +8,12 @@ import type { ImageSourcePropType } from 'react-native';
 export const EVENT_SIGHTING_IMAGES: Record<string, ImageSourcePropType> = {
   // Whimsy Business Wave (huidig event)
   'Red Water Hyacinth': require('@/assets/images/flowers/red-water-hyacinth.png'),
-  'Pictograph Spodoptera': require('@/assets/images/insects/pictograph-spodoptera.png'),
+  'Picasso Moth': require('@/assets/images/insects/pictograph-spodoptera.png'),
   'Longan Lanternfly': require('@/assets/images/insects/longan-lanternfly.png'),
   'Violin Beetle': require('@/assets/images/insects/violin-beetle.png'),
-  'Golden Comb Tortoise Beetle': require('@/assets/images/insects/golden-comb-tortoise-beetle.png'),
+  'Golden Tortoise Beetle': require('@/assets/images/insects/golden-comb-tortoise-beetle.png'),
   'Poodle Moth': require('@/assets/images/insects/poodle-moth.png'),
-  'Horn Box Puffer': require('@/assets/images/fish/horn-box-puffer.png'),
+  'Longhorn Cowfish': require('@/assets/images/fish/horn-box-puffer.png'),
   'Golden Bristlenose Pleco': require('@/assets/images/fish/golden-bristlenose-pleco.png'),
   Medaka: require('@/assets/images/fish/medaka.png'),
   'Golden Pink Guppy': require('@/assets/images/fish/golden-pink-guppy.png'),
