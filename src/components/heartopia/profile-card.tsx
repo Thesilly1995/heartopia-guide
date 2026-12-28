@@ -12,7 +12,7 @@ const PHOTO_KEY = 'heartopia:profiel:foto';
 const NAME_KEY = 'heartopia:profiel:naam';
 const UID_KEY = 'heartopia:profiel:uid';
 const LEVEL_KEY = 'heartopia:profiel:level';
-const MAX_LEVEL = 67;
+const MAX_LEVEL = 90;
 
 const STRINGS = {
   nl: { nameLabel: 'Naam', namePlaceholder: 'Naam invoeren', levelPlaceholder: 'Lvl', uidLabel: 'UID', uidPlaceholder: 'UID invoeren', copy: 'Kopiëren', copied: 'Gekopieerd!' },
