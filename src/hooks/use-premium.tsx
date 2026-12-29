@@ -8,6 +8,8 @@ import {
   purchasePremium as purchasePremiumImpl,
   restorePurchases as restorePurchasesImpl,
 } from '@/constants/purchases';
+import { hasCloudPremiumGrant } from '@/data/cloud-premium';
+import { useAuth } from '@/hooks/use-auth';
 
 const STORAGE_KEY = 'heartopia:premium:test';
 
@@ -42,8 +44,10 @@ const PremiumContext = createContext<PremiumContextValue>({
  * alleen een echte aankoop.
  */
 export function PremiumProvider({ children }: { children: ReactNode }) {
+  const { session } = useAuth();
   const [purchasedPremium, setPurchasedPremium] = useState(false);
   const [isLifetimePremium, setIsLifetimePremium] = useState(false);
+  const [cloudPremium, setCloudPremium] = useState(false);
   const [testOverride, setTestOverride] = useState(false);
   const [purchasing, setPurchasing] = useState(false);
   const [purchaseError, setPurchaseError] = useState<string | null>(null);
@@ -57,6 +61,25 @@ export function PremiumProvider({ children }: { children: ReactNode }) {
     return addPremiumStatusListener(applyStatus);
   }, []);
 
+  // Dekt spelers die Premium hadden op de oude app (ander package-ID): hun
+  // Google Play-abonnement kan niet via "Aankopen herstellen" meekomen naar de
+  // nieuwe app, maar een handmatig toegekende `premium_grants`-rij bij hun
+  // Cloud Save-account (zelfde inlog, ongeacht welke app) wel.
+  useEffect(() => {
+    const userId = session?.user.id;
+    if (!userId) {
+      setCloudPremium(false);
+      return;
+    }
+    let cancelled = false;
+    hasCloudPremiumGrant(userId).then((granted) => {
+      if (!cancelled) setCloudPremium(granted);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [session?.user.id]);
+
   useEffect(() => {
     if (!__DEV__) return;
     (async () => {
@@ -69,7 +92,7 @@ export function PremiumProvider({ children }: { children: ReactNode }) {
     })();
   }, []);
 
-  const premium = purchasedPremium || (__DEV__ && testOverride);
+  const premium = purchasedPremium || cloudPremium || (__DEV__ && testOverride);
 
   const setPremium = (next: boolean) => {
     if (!__DEV__) return;
