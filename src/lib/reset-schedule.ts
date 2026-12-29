@@ -21,9 +21,9 @@ export function currentDailyResetKey(offsetHours: number): string {
 
 /**
  * De kalenderdatum op de server (00:00-grens) — voor content die bij de
- * daadwerkelijke kalenderdag hoort (weekvoorspelling "Vandaag"-label,
- * dagelijkse plot-kalender), los van het 06:00-moment waarop missies/
- * dagelijkse taken in-game resetten (zie `currentDailyResetKey`).
+ * daadwerkelijke kalenderdag hoort (weekvoorspelling "Vandaag"-label), los van
+ * het 06:00-moment waarop de speeldag (missies/dagelijkse taken, Zwervende
+ * Eik/Fluoriet-plek) in-game omslaat (zie `currentDailyResetKey`).
  */
 export function currentCalendarDateKey(offsetHours: number): string {
   return dateKeyUTC(serverNow(offsetHours));
