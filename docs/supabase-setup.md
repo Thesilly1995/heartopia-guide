@@ -148,6 +148,53 @@ zie je bij elk item met 1+ melding(en) een rood 🚩-teller-label; de rest van d
 afhandeling (bekijken en zo nodig verwijderen) doe je zoals al kon via de
 beheerderscode.
 
+## 3c. Premium herstellen voor migratie vanaf de oude app (`premium_grants`)
+
+Na de Play Store-migratie (nieuw Android package-ID, zie `app.json`) kan de nieuwe
+app een Google Play-abonnement uit de oude app niet automatisch herkennen —
+"Aankopen herstellen" zoekt alleen binnen de aankoopgeschiedenis van de huidige
+app/package. Voor spelers die al Premium hadden in de oude app, geef je Premium
+daarom handmatig terug via hun Cloud Save-account (werkt op elk toestel waarop ze
+inloggen, ongeacht welke app).
+
+Eenmalig aanmaken — SQL Editor → New query:
+
+```sql
+create table premium_grants (
+  user_id uuid primary key references auth.users(id) on delete cascade,
+  reason text,
+  created_at timestamptz not null default now()
+);
+
+alter table premium_grants enable row level security;
+
+create policy "Users can read their own premium grant"
+  on premium_grants for select
+  using (auth.uid() = user_id);
+```
+
+Bewust **geen** insert/update-policy voor gewone gebruikers — alleen jijzelf (via
+de SQL Editor, met je eigen Supabase-login) zet hier rijen in, een gebruiker kan
+zichzelf dus nooit stiekem Premium geven.
+
+**Een of meerdere spelers Premium teruggeven**, op basis van hun e-mailadres (het
+e-mailadres waarmee ze in de oude app op Cloud Save zijn ingelogd — zonder
+Cloud Save-account is er niets om aan te koppelen):
+
+```sql
+insert into premium_grants (user_id, reason)
+select id, 'migratie oude app'
+from auth.users
+where email = any (array['speler1@voorbeeld.com', 'speler2@voorbeeld.com'])
+on conflict (user_id) do nothing;
+```
+
+Vul de e-mailadressen in (uit je RevenueCat/Play Console-export van oude
+Premium-abonnees) en voer uit. Iedereen die daarna met dat account inlogt in de
+nieuwe app krijgt automatisch Premium, zonder nieuwe aankoop — zie `cloudPremium`
+in `src/hooks/use-premium.tsx`. Een rij weer verwijderen (bv. bij een vergissing)
+kan gewoon met `delete from premium_grants where user_id = '...';`.
+
 ## 4. App koppelen
 
 Project Settings → API, en kopieer:

@@ -44,13 +44,13 @@ export default function RootLayout() {
       <ThemePreferenceProvider>
         <LanguageProvider>
           <ServerProvider>
-            <PremiumProvider>
-              <AuthProvider>
+            <AuthProvider>
+              <PremiumProvider>
                 <NotificationsProvider>
                   <AppContent />
                 </NotificationsProvider>
-              </AuthProvider>
-            </PremiumProvider>
+              </PremiumProvider>
+            </AuthProvider>
           </ServerProvider>
         </LanguageProvider>
       </ThemePreferenceProvider>
