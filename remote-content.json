@@ -204,6 +204,20 @@
   },
   "pastEvents": [
     {
+      "nameNl": "Town Moments", "nameEn": "Town Moments",
+      "datesNl": "31 december 2026 – 18 januari 2027", "datesEn": "December 31, 2026 – January 18, 2027",
+      "recipes": [
+        {"nameNl": "Herdenkingstaart Gemengde Markt", "nameEn": "Mixed Market Commemorative Cake", "ingredientsNl": ["Tarwe", "Boter", "Melk", "Gepasteuriseerd Ei"], "ingredientsEn": ["Wheat", "Butter", "Milk", "Pasteurized Egg"], "emoji": "🎂", "gold": [690, 1035, 1380, 2760, 5520]},
+        {"nameNl": "Herdenkingstaart Aloude Aanroeping", "nameEn": "Ancient Summoning Commemorative Cake", "ingredientsNl": ["Tarwe", "Boter", "Melk", "Gepasteuriseerd Ei"], "ingredientsEn": ["Wheat", "Butter", "Milk", "Pasteurized Egg"], "emoji": "🎂", "gold": [690, 1035, 1380, 2760, 5520]},
+        {"nameNl": "Herdenkingstaart Beverbokaal", "nameEn": "Beaver Cup Commemorative Cake", "ingredientsNl": ["Tarwe", "Boter", "Melk", "Gepasteuriseerd Ei"], "ingredientsEn": ["Wheat", "Butter", "Milk", "Pasteurized Egg"], "emoji": "🎂", "gold": [690, 1035, 1380, 2760, 5520]},
+        {"nameNl": "Herdenkingstaart Walvisjachtseizoen", "nameEn": "Whale Hunting Season Commemorative Cake", "ingredientsNl": ["Tarwe", "Boter", "Melk", "Gepasteuriseerd Ei"], "ingredientsEn": ["Wheat", "Butter", "Milk", "Pasteurized Egg"], "emoji": "🎂", "gold": [690, 1035, 1380, 2760, 5520]},
+        {"nameNl": "Herdenkingstaart Sneeuwseizoen", "nameEn": "Snow Season Commemorative Cake", "ingredientsNl": ["Tarwe", "Boter", "Melk", "Gepasteuriseerd Ei"], "ingredientsEn": ["Wheat", "Butter", "Milk", "Pasteurized Egg"], "emoji": "🎂", "gold": [690, 1035, 1380, 2760, 5520]},
+        {"nameNl": "Herdenkingstaart Droomlicht en Schaduw", "nameEn": "Dream Light and Shadow Commemorative Cake", "ingredientsNl": ["Tarwe", "Boter", "Melk", "Gepasteuriseerd Ei"], "ingredientsEn": ["Wheat", "Butter", "Milk", "Pasteurized Egg"], "emoji": "🎂", "gold": [690, 1035, 1380, 2760, 5520]},
+        {"nameNl": "Herdenkingstaart Nabije Samenkomst", "nameEn": "Near Gathering Commemorative Cake", "ingredientsNl": ["Tarwe", "Boter", "Melk", "Gepasteuriseerd Ei"], "ingredientsEn": ["Wheat", "Butter", "Milk", "Pasteurized Egg"], "emoji": "🎂", "gold": [690, 1035, 1380, 2760, 5520]},
+        {"nameNl": "Herdenkingstaart Feestfestival", "nameEn": "Party Festival Commemorative Cake", "ingredientsNl": ["Tarwe", "Boter", "Melk", "Gepasteuriseerd Ei"], "ingredientsEn": ["Wheat", "Butter", "Milk", "Pasteurized Egg"], "emoji": "🎂", "gold": [690, 1035, 1380, 2760, 5520]}
+      ]
+    },
+    {
       "nameNl": "My Little Pony: Friendship Journey", "nameEn": "My Little Pony: Friendship Journey",
       "datesNl": "21 november – 27 december 2026", "datesEn": "November 21 – December 27, 2026",
       "datesEs": "21 de noviembre – 27 de diciembre de 2026", "datesPt": "21 de novembro – 27 de dezembro de 2026",
